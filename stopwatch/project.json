@@ -1,0 +1,9 @@
+{
+  "name": "Stopwatch & Lap Timer",
+  "description": "A precise stopwatch with lap timing, pause, and reset using timestamps.",
+  "author": "Akash-C17",
+  "difficulty": "beginner",
+  "tags": ["stopwatch", "timer", "time", "laps"],
+  "requiresApiKey": false,
+  "contributors": []
+}

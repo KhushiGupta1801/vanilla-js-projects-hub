@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch &amp; Lap Timer</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>Stopwatch</h1>
+      <p class="subtitle">Timestamp-accurate timing with lap splits</p>
+    </header>
+
+    <section class="display-card" aria-label="Elapsed time">
+      <div id="timeDisplay" class="time-display" role="timer" aria-live="off">00:00.00</div>
+      <p id="statusText" class="status-text" aria-live="polite">Ready</p>
+    </section>
+
+    <section class="controls" aria-label="Stopwatch controls">
+      <button id="startPauseBtn" type="button" class="btn btn-primary" aria-pressed="false">Start</button>
+      <button id="lapBtn" type="button" class="btn btn-secondary" disabled>Lap</button>
+      <button id="resetBtn" type="button" class="btn btn-danger" disabled>Reset</button>
+    </section>
+
+    <section class="laps-section" aria-labelledby="lapsHeading">
+      <div class="laps-header">
+        <h2 id="lapsHeading">Laps</h2>
+        <span id="lapCount" class="lap-count">0 recorded</span>
+      </div>
+      <p id="emptyLaps" class="empty-laps">Start the timer and press Lap to record splits.</p>
+      <div class="table-wrap">
+        <table id="lapsTable" class="laps-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Lap</th>
+              <th scope="col">Split</th>
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody id="lapsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
