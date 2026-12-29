@@ -88,9 +88,10 @@ document.getElementById("addBtn").addEventListener("click", addTask);
 
 function addTask() {
   const input = document.getElementById("task");
-  if (input.value.trim() === "") return;
+  const text = input.value.trim();
+  if (text === "") return;
 
-  toDoList.push({ text: input.value, completed: false });
+  toDoList.push({ text, completed: false });
   saveData();
   renderTasks();
   input.value = "";
@@ -102,8 +103,19 @@ document.getElementById("task").addEventListener("keypress", (e) => {
   }
 });
 
+const statusMessage = document.getElementById("status");
+
+function showStatus(message) {
+  statusMessage.textContent = message;
+}
+
 function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(toDoList));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toDoList));
+    showStatus("");
+  } catch (error) {
+    showStatus("Could not save tasks. They will be lost when you leave the page.");
+  }
 }
 
 const completedTask = document.getElementById("completedTask");
