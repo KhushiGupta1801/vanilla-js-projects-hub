@@ -457,7 +457,7 @@ function renderSitemap(projects) {
   const urls = [
     SITE_URL,
     `${SITE_URL}how-it-works.html`,
-    `${SITE_URL}issues.html`,
+    `${SITE_URL}leaderboard.html`,
     ...ordered.map((project) => `${SITE_URL}${project.folder}/index.html`),
   ];
 
