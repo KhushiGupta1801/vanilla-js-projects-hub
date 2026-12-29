@@ -46,6 +46,7 @@ No JavaScript frameworks or complex build steps—just pure **HTML5**, **CSS3 / 
 | [Typing Speed Test](./typing-speed-test/index.html) | Test your typing speed with timed, word and quote modes, live WPM and a results chart. | Intermediate | `typing` `wpm` `localstorage` `animation` `svg` |
 | [Void Runner](./void-runner/index.html) | Neon arcade dodging game with touch controls. Collect green orbs, avoid red squares, and survive as the pace picks up. | Intermediate | `game` `arcade` `neon` `javascript` |
 | [Weather App](./weather-app/index.html) | Real-time weather dashboard with OpenWeatherMap API, dynamic weather backgrounds, and hourly forecasts. *(🔑 API key required)* | Intermediate | `weather` `api` `async-await` `fetch` |
+| [YouTube Audio Player](./youtube-audio-player/index.html) | Minimal audio-style YouTube link player with thumbnail view, playback controls, and localStorage queue. | Intermediate | `youtube` `audio` `player` `localstorage` `media` |
 
 <!-- PROJECTS-TABLE-END -->
 

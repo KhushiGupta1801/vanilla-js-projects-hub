@@ -1,0 +1,9 @@
+{
+  "name": "YouTube Audio Player",
+  "description": "Minimal audio-style YouTube link player with thumbnail view, playback controls, and localStorage queue.",
+  "author": "Parthbiswas9266",
+  "difficulty": "intermediate",
+  "tags": ["youtube", "audio", "player", "localstorage", "media"],
+  "requiresApiKey": false,
+  "contributors": []
+}
