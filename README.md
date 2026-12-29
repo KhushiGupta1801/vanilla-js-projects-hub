@@ -66,6 +66,18 @@ Check out our [Contributing Guide](CONTRIBUTING.md) and [First Contribution Guid
 
 ---
 
+## 🏆 Leaderboard: How Ranking Works
+
+The [leaderboard](./leaderboard.html) rewards building projects. Only contributors with at least one authored project in the selected range appear. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
+
+- **Projects:** A top-level folder with a valid `project.json`. Credit goes only to the `author` field (GitHub usernames are compared case-insensitively; `contributors` is ignored). A project's date is when its `project.json` was first committed; renamed folders keep their original date.
+- **Lines of code:** Surviving, non-blank lines from `git blame` in tracked `.js`, `.html`, and `.css` files inside project folders. `*.min.js`, `*.min.css`, and anything under `vendor/` or `lib/` are excluded.
+- **Commits:** Non-merge commits touching a current project folder, mapped to GitHub logins through the GitHub API. Bots are excluded, commits without a login are skipped, and `Co-authored-by` lines are ignored.
+- **Last 30 days:** Applies the same rules to projects added, commits authored, and surviving lines authored in the last 30 days.
+- **Maintainer:** `Sarfarosh-0` is excluded from the ranking and shown separately with the same statistics.
+
+---
+
 ## 🚀 Running Projects Locally
 
 1. Clone the repository:

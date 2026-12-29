@@ -20,28 +20,32 @@ jobs:
           node-version: 20
 
       - name: Verify PR Scope
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           # Get list of changed files relative to target branch
           CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
           echo "Changed files:"
           echo "$CHANGED_FILES"
 
-          # Check if non-maintainers touched workflow or system files
-          PROTECTED_FILES=$(echo "$CHANGED_FILES" | grep -E '^(\.github/workflows/|scripts/|cdn-whitelist\.json)' || true)
-          if [ -n "$PROTECTED_FILES" ]; then
-            echo "::error::Modifications to workflow or automation files are restricted to maintainers."
-            echo "$PROTECTED_FILES"
-            exit 1
-          fi
+          if [ "$PR_AUTHOR" != "Sarfarosh-0" ]; then
+            # Check if non-maintainers touched workflow or system files
+            PROTECTED_FILES=$(echo "$CHANGED_FILES" | grep -E '^(\.github/workflows/|scripts/|cdn-whitelist\.json)' || true)
+            if [ -n "$PROTECTED_FILES" ]; then
+              echo "::error::Modifications to workflow or automation files are restricted to maintainers."
+              echo "$PROTECTED_FILES"
+              exit 1
+            fi
 
-          # Extract top-level project folders changed
-          # Root landing page files are shared site code, not a project folder
-          PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|PROJECT_IDEAS\.md|index\.html|style\.css|issues\.(html|css)|project\.json|assets/)' | cut -d/ -f1 | sort -u || true)
-          FOLDER_COUNT=$(echo "$PROJECT_FOLDERS" | grep -v '^$' | wc -l)
+            # Extract top-level project folders changed
+            # Root landing page files are shared site code, not a project folder
+            PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|PROJECT_IDEAS\.md|index\.html|style\.css|leaderboard\.(html|css)|project\.json|assets/)' | cut -d/ -f1 | sort -u || true)
+            FOLDER_COUNT=$(echo "$PROJECT_FOLDERS" | grep -v '^$' | wc -l)
 
-          if [ "$FOLDER_COUNT" -gt 1 ]; then
-            echo "::error::Pull request must only affect one project folder at a time. Found changes in: $PROJECT_FOLDERS"
-            exit 1
+            if [ "$FOLDER_COUNT" -gt 1 ]; then
+              echo "::error::Pull request must only affect one project folder at a time. Found changes in: $PROJECT_FOLDERS"
+              exit 1
+            fi
           fi
 
       - name: Run Project Validation

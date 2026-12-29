@@ -29,17 +29,17 @@
       root.setAttribute("data-theme", theme);
     })();
   </script>
-  <title>Open Issues — Vanilla JS Projects Hub</title>
+  <title>Leaderboard — Vanilla JS Projects Hub</title>
   <meta name="description"
-    content="Browse every open issue in the Vanilla JS Projects Hub: bugs, enhancements, documentation requests, and good first issues. Updates live from GitHub, no account needed to read.">
-  <link rel="canonical" href="https://sarfarosh-0.github.io/vanilla-js-projects-hub/issues.html">
+    content="See who is building the Vanilla JS Projects Hub. Contributors are ranked by authored projects, surviving lines of code, and commits touching project folders — all time or over the last 30 days.">
+  <link rel="canonical" href="https://sarfarosh-0.github.io/vanilla-js-projects-hub/leaderboard.html">
   <meta name="theme-color" content="#315b3d">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vanilla JS Projects Hub">
-  <meta property="og:title" content="Open Issues — Vanilla JS Projects Hub">
+  <meta property="og:title" content="Leaderboard — Vanilla JS Projects Hub">
   <meta property="og:description"
-    content="Bug reports, enhancements, documentation requests, and good first issues — read live from GitHub.">
-  <meta property="og:url" content="https://sarfarosh-0.github.io/vanilla-js-projects-hub/issues.html">
+    content="Contributors ranked by authored projects, surviving lines of code, and commits. Updated daily.">
+  <meta property="og:url" content="https://sarfarosh-0.github.io/vanilla-js-projects-hub/leaderboard.html">
   <meta property="og:image"
     content="https://sarfarosh-0.github.io/vanilla-js-projects-hub/assets/images/Vanilla-JS-Projects-Hub.png">
   <meta property="og:image:type" content="image/png">
@@ -47,9 +47,9 @@
   <meta property="og:image:height" content="1078">
   <meta property="og:image:alt" content="Vanilla JS Projects Hub banner with a laptop showing JavaScript code">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Open Issues — Vanilla JS Projects Hub">
+  <meta name="twitter:title" content="Leaderboard — Vanilla JS Projects Hub">
   <meta name="twitter:description"
-    content="Bug reports, enhancements, documentation requests, and good first issues — read live from GitHub.">
+    content="Contributors ranked by authored projects, surviving lines of code, and commits. Updated daily.">
   <meta name="twitter:image"
     content="https://sarfarosh-0.github.io/vanilla-js-projects-hub/assets/images/Vanilla-JS-Projects-Hub.png">
   <meta name="twitter:image:alt" content="Vanilla JS Projects Hub banner with a laptop showing JavaScript code">
@@ -59,7 +59,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="issues.css">
+  <link rel="stylesheet" href="leaderboard.css">
 </head>
 
 <body>
@@ -96,13 +96,17 @@
           </svg>
           <span>Projects</span>
         </a>
-        <a class="nav-link is-active" href="issues.html" aria-current="page">
+        <a class="nav-link is-active" href="leaderboard.html" aria-current="page">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="1" />
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
           </svg>
-          <span>Issues</span>
+          <span>Leaderboard</span>
         </a>
         <a class="nav-link" href="how-it-works.html">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -172,77 +176,142 @@
 
   <main id="main">
     <!-- ============ 2. Hero ============ -->
-    <section class="issues-hero" aria-labelledby="page-title">
+    <section class="leaderboard-hero" aria-labelledby="page-title">
       <div class="container">
         <p class="hero-badge">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <circle cx="12" cy="12" r="1" />
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
           </svg>
-          <span>Open source</span>
+          <span>Build · Rank · Shine</span>
         </p>
 
-        <h1 class="hero-title issues-title" id="page-title">
-          Open
-          <span>Issues</span>
+        <h1 class="hero-title leaderboard-title" id="page-title">
+          Contributor
+          <span>Leaderboard</span>
         </h1>
 
-        <p class="hero-lead issues-lead">
-          Every bug, enhancement, and documentation request in one place. Read the latest
-          issues without leaving the site, then open one on GitHub to comment or claim it.
+        <p class="hero-lead leaderboard-lead">
+          Motivate your next build. Contributors are ranked by the projects they create, the code that
+          survives, and the commits that move the hub forward.
         </p>
 
-        <div class="issues-meta">
-          <p class="issues-summary" id="issues-status" role="status" aria-live="polite">Loading open
-            issues…</p>
-          <a class="btn btn-outline" href="https://github.com/Sarfarosh-0/vanilla-js-projects-hub/issues"
+        <p class="leaderboard-updated">
+          <span class="leaderboard-updated-label">Last updated</span>
+          <span class="leaderboard-updated-value" id="leaderboard-updated" role="status"
+            aria-live="polite">Loading leaderboard…</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 3. Leaderboard table ============ -->
+    <section class="section leaderboard-section" aria-labelledby="leaderboard-heading">
+      <div class="container">
+        <div class="leaderboard-toolbar">
+          <h2 class="leaderboard-heading" id="leaderboard-heading">Top contributors</h2>
+          <div class="leaderboard-range" role="group" aria-label="Leaderboard time range">
+            <button type="button" class="range-button" data-range="all" aria-pressed="true">All time</button>
+            <button type="button" class="range-button" data-range="30d" aria-pressed="false">Last 30 days</button>
+          </div>
+        </div>
+
+        <div class="leaderboard-state" id="leaderboard-state" role="status" aria-live="polite">
+          <span class="leaderboard-spinner" id="leaderboard-spinner" aria-hidden="true"></span>
+          <p class="leaderboard-state-text" id="leaderboard-state-text">Loading leaderboard…</p>
+          <div class="leaderboard-state-action" id="leaderboard-state-action"></div>
+        </div>
+
+        <div class="leaderboard-table-wrap" id="leaderboard-table-wrap" hidden>
+          <table class="leaderboard-table" id="leaderboard-table" role="table"
+            aria-label="Contributor leaderboard">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" class="cell-rank">Rank</th>
+                <th scope="col" role="columnheader" class="cell-contributor">Contributor</th>
+                <th scope="col" role="columnheader" class="cell-number">Projects</th>
+                <th scope="col" role="columnheader" class="cell-number">LOC</th>
+                <th scope="col" role="columnheader" class="cell-number">Commits</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" role="rowgroup"></tbody>
+          </table>
+        </div>
+
+        <noscript>
+          <div class="leaderboard-state">
+            <p class="leaderboard-state-text">
+              The leaderboard needs JavaScript to load. You can browse every project on the
+              <a href="index.html">home page</a>.
+            </p>
+          </div>
+        </noscript>
+
+        <!-- ============ 4. Maintainer card ============ -->
+        <section class="maintainer-section" id="maintainer-section" aria-labelledby="maintainer-heading" hidden>
+          <h2 class="section-subheading" id="maintainer-heading">Maintainer</h2>
+          <div class="maintainer-card" id="maintainer-card"></div>
+        </section>
+
+        <!-- ============ 5. How ranking works ============ -->
+        <section class="ranking-info" aria-labelledby="ranking-heading">
+          <h2 class="section-subheading" id="ranking-heading">How ranking works</h2>
+          <p class="ranking-lead">
+            The leaderboard rewards building new projects. Only people with at least one authored
+            project in the selected range appear, and the maintainer is shown separately.
+          </p>
+          <ul class="ranking-list">
+            <li>
+              <strong>Projects.</strong> Every top-level folder with a valid <code>project.json</code>
+              counts once for the author listed in that file. Contributors are ignored, and usernames
+              are compared case-insensitively. A project's date is when its <code>project.json</code>
+              was first added; renamed folders keep their original date.
+            </li>
+            <li>
+              <strong>Lines of code.</strong> Surviving, non-blank lines from <code>git blame</code> in
+              tracked <code>.js</code>, <code>.html</code>, and <code>.css</code> files inside project
+              folders. Minified files and anything under <code>vendor/</code> or <code>lib/</code> are
+              skipped.
+            </li>
+            <li>
+              <strong>Commits.</strong> Non-merge commits that touch a current project folder. Bots are
+              excluded, co-author lines are ignored, and commits are matched to GitHub logins through
+              the GitHub API.
+            </li>
+            <li>
+              <strong>Order.</strong> Projects first, then lines of code, then commits, then username A–Z
+              (case-insensitive). <strong>Last 30 days</strong> counts projects added, commits authored,
+              and surviving lines authored in the last 30 days.
+            </li>
+            <li>
+              <strong>Maintainer.</strong> <code>Sarfarosh-0</code> is not ranked and is shown in a
+              separate card with the same statistics.
+            </li>
+          </ul>
+        </section>
+
+        <!-- ============ 6. Build a project ============ -->
+        <div class="leaderboard-cta">
+          <a class="btn btn-primary leaderboard-cta-button"
+            href="https://github.com/Sarfarosh-0/vanilla-js-projects-hub/issues?q=is%3Aissue+state%3Aopen+label%3A%22New+Project%22"
             target="_blank" rel="noopener noreferrer">
-            <span>Open on GitHub</span>
-            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 3h6v6" />
-              <path d="M10 14 21 3" />
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <span>Build a project</span>
+            <svg class="icon icon-sm arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
             </svg>
           </a>
         </div>
       </div>
     </section>
-
-    <!-- ============ 3. Issue list ============ -->
-    <section class="section issues-section" aria-labelledby="issues-list-heading">
-      <div class="container">
-        <h2 class="sr-only" id="issues-list-heading">Open issues</h2>
-
-        <p class="issues-note">
-          Each card previews the description straight from GitHub and is cached for ten minutes.
-          Select <strong>View issue</strong> to read the full discussion on
-          <a href="https://github.com/Sarfarosh-0/vanilla-js-projects-hub/issues" target="_blank"
-            rel="noopener noreferrer">github.com</a>, where you can comment or ask to be assigned.
-        </p>
-
-        <div class="issues-filters" id="issues-filters" role="group" aria-label="Filter issues by label" hidden>
-        </div>
-
-        <ul class="issues-list" id="issues-list" aria-busy="true"></ul>
-
-        <div class="issues-state" id="issues-state" hidden></div>
-
-        <noscript>
-          <div class="issues-state">
-            <p class="issues-state-text">
-              This list needs JavaScript to load. You can browse every open issue directly on GitHub.
-            </p>
-            <a href="https://github.com/Sarfarosh-0/vanilla-js-projects-hub/issues" target="_blank"
-              rel="noopener noreferrer">View issues on GitHub</a>
-          </div>
-        </noscript>
-      </div>
-    </section>
   </main>
 
-  <!-- ============ 4. Footer ============ -->
+  <!-- ============ 7. Footer ============ -->
   <footer class="site-footer" id="about">
     <div class="container footer-main">
       <div class="footer-brand-col">
@@ -295,7 +364,7 @@
         <ul class="footer-links">
           <li><a href="index.html#home">Home</a></li>
           <li><a href="index.html#projects">Projects</a></li>
-          <li><a href="issues.html" aria-current="page">Issues</a></li>
+          <li><a href="leaderboard.html" aria-current="page">Leaderboard</a></li>
           <li><a href="how-it-works.html">How it works</a></li>
         </ul>
       </nav>
@@ -351,7 +420,7 @@
   </button>
 
   <script src="assets/js/site.js" defer></script>
-  <script src="assets/js/issues.js" defer></script>
+  <script src="assets/js/leaderboard.js" defer></script>
 </body>
 
 </html>

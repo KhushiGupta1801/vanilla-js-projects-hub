@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -24,6 +26,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -42,6 +46,12 @@ jobs:
             --exclude='_site' \
             --exclude='scripts' \
             ./ _site/
+
+      - name: Build leaderboard data
+        run: node scripts/build-leaderboard.js --out _site/leaderboard.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
