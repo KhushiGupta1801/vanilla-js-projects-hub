@@ -82,6 +82,18 @@ Every project requires a `project.json` file in its folder root:
 
 ---
 
+## 🏆 Leaderboard: How Ranking Works
+
+Building new projects is how you climb the [leaderboard](./leaderboard.html). Only contributors with at least one authored project in the selected range are listed. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
+
+- **Projects:** Every top-level folder with a valid `project.json` counts once for its `author` only. Usernames are compared case-insensitively, and `contributors` is ignored. A project's date is when its `project.json` was first committed; renamed folders keep their original date.
+- **Lines of code:** Surviving, non-blank lines from `git blame` in tracked `.js`, `.html`, and `.css` files inside project folders. `*.min.js`, `*.min.css`, and anything under `vendor/` or `lib/` are excluded.
+- **Commits:** Non-merge commits touching a current project folder, matched to GitHub logins through the GitHub API. Bots are excluded, commits without a login are skipped, and `Co-authored-by` lines are ignored.
+- **Last 30 days:** Counts only projects added, commits authored, and surviving lines authored in the last 30 days.
+- **Maintainer:** `Sarfarosh-0` is excluded from the ranking and shown separately with the same statistics.
+
+---
+
 ## 🔄 Step-by-Step Contribution Flow
 
 If you are new to Git and GitHub, read our comprehensive [First Contribution Guide](first-contribution.md).
