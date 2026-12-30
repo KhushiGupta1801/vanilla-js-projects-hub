@@ -5,8 +5,9 @@ import {
   useState,
   type SyntheticEvent,
 } from "react";
-import { Link, type MetaDescriptor } from "react-router";
+import type { MetaDescriptor } from "react-router";
 import homeData from "virtual:projects-data";
+import { ContributionSection } from "../components/home/ContributionSection";
 import { Hero } from "../components/home/Hero";
 import { StatsStrip } from "../components/home/StatsStrip";
 import { ProjectCard, projectDemoUrl } from "../components/ProjectCard";
@@ -16,7 +17,7 @@ import {
   CloseIcon,
   SearchIcon,
 } from "../components/Icons";
-import { REPO_URL, SITE_URL, withBase } from "../lib/base";
+import { SITE_URL, withBase } from "../lib/base";
 import { MAX_TAG_CHIPS } from "../../../scripts/lib/projectMeta.mts";
 import {
   INITIAL_FILTER_STATE,
@@ -433,7 +434,7 @@ export default function HomeRoute() {
           </div>
 
           <div
-            className={`project-grid${view.gridExpanded ? " is-expanded" : ""}${view.filtering ? " is-filtering" : ""}`}
+            className={`project-grid grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3${view.gridExpanded ? " is-expanded" : ""}${view.filtering ? " is-filtering" : ""}`}
             id="project-grid"
             data-project-grid
           >
@@ -491,143 +492,7 @@ export default function HomeRoute() {
         </div>
       </section>
 
-      <section
-        className="section contribute-section"
-        id="contribute"
-        aria-labelledby="contribute-heading"
-      >
-        <div className="container">
-          <div className="contribute-banner">
-            <div className="banner-plant">
-              <img
-                src={withBase("assets/images/plant.png")}
-                alt=""
-                width="150"
-                height="180"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
-            </div>
-            <div className="banner-copy">
-              <h2 id="contribute-heading">Ready to Contribute?</h2>
-              <p>
-                Choose a level that fits you, build or improve a project, and
-                open a pull request. Every contribution counts.
-              </p>
-            </div>
-            <div className="banner-cta banner-actions">
-              <a
-                className="btn btn-primary"
-                href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Start Contributing</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
-              </a>
-              <Link className="btn btn-secondary" to="/leaderboard">
-                <span>View Leaderboard</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="contribute-levels">
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-1"
-            >
-              <span className="contribute-level-badge">Level 1</span>
-              <h3 id="contribute-level-1">Quick Fixes</h3>
-              <p>Small, useful changes that need little context.</p>
-              <ul className="contribute-level-list">
-                <li>Fix typos and broken links</li>
-                <li>Add missing alt text or ARIA attributes</li>
-                <li>Improve documentation or screenshots</li>
-              </ul>
-            </article>
-
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-2"
-            >
-              <span className="contribute-level-badge">Level 2</span>
-              <h3 id="contribute-level-2">Improvements</h3>
-              <p>Work inside an existing project and make it better.</p>
-              <ul className="contribute-level-list">
-                <li>Fix bugs and edge cases</li>
-                <li>Improve responsive layouts</li>
-                <li>Optimize code or add small features</li>
-              </ul>
-            </article>
-
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-3"
-            >
-              <span className="contribute-level-badge">Level 3</span>
-              <h3 id="contribute-level-3">New Project</h3>
-              <p>Build a brand-new vanilla JS project for the hub.</p>
-              <ul className="contribute-level-list">
-                <li>Add one lowercase kebab-case folder</li>
-                <li>
-                  Include <code>index.html</code>, <code>README.md</code>, and{" "}
-                  <code>project.json</code>
-                </li>
-                <li>Keep it to one project per pull request</li>
-              </ul>
-            </article>
-          </div>
-
-          <div className="contribute-flow">
-            <h3 className="contribute-flow-title" id="contribute-flow-heading">
-              Three steps to your first pull request
-            </h3>
-            <ol
-              className="contribute-steps"
-              aria-labelledby="contribute-flow-heading"
-            >
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  1
-                </span>
-                <div>
-                  <strong>Find an issue</strong>
-                  <span>
-                    Look for <code>good first issue</code> or{" "}
-                    <code>help wanted</code> labels, then comment to claim it.
-                    Claims expire after 7 days without a PR.
-                  </span>
-                </div>
-              </li>
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  2
-                </span>
-                <div>
-                  <strong>Make your change</strong>
-                  <span>
-                    Fork the repository, create a descriptive branch, and keep
-                    your change focused on one issue or project.
-                  </span>
-                </div>
-              </li>
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  3
-                </span>
-                <div>
-                  <strong>Validate and open a PR</strong>
-                  <span>
-                    Run <code>node scripts/validate.js</code> locally, then open
-                    a pull request with a clear summary.
-                  </span>
-                </div>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </section>
+      <ContributionSection />
     </main>
   );
 }
