@@ -5,9 +5,12 @@ import {
   Scripts,
   ScrollRestoration,
   isRouteErrorResponse,
+  useMatches,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteLayout } from "./components/SiteLayout";
+import { StateLayout } from "./components/StateLayout";
+import { ErrorScreen, NotFoundScreen } from "./components/StateScreens";
 import { withBase } from "./lib/base";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./lib/theme";
 import geistFontUrl from "./fonts/Geist-Variable.woff2?url";
@@ -60,6 +63,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const matches = useMatches();
+  const headerOnly = matches.some((match) => match.id === "routes/not-found");
+
+  if (headerOnly) {
+    return (
+      <StateLayout>
+        <Outlet />
+      </StateLayout>
+    );
+  }
+
   return (
     <SiteLayout>
       <Outlet />
@@ -70,15 +84,6 @@ export default function App() {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
-    <SiteLayout>
-      <main id="main" className="container section">
-        <h1>{notFound ? "Page not found" : "Something went wrong"}</h1>
-        <p>
-          {notFound
-            ? "The page you were looking for does not exist."
-            : "An unexpected error occurred. Please try again."}
-        </p>
-      </main>
-    </SiteLayout>
+    <StateLayout>{notFound ? <NotFoundScreen /> : <ErrorScreen />}</StateLayout>
   );
 }
