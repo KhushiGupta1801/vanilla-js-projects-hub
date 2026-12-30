@@ -58,7 +58,7 @@ What it does, How to use, Concepts practiced, What I learned, Credits
 ## Repo rules
 - **Folder name:** lowercase kebab-case, letters only (`pomodoro-timer`)
 - **One project per PR:** change only that project's folder (plus generated files)
-- **Stack:** HTML5, CSS and ES6+ JavaScript. No build step or `node_modules`
+- **Stack:** HTML5, CSS and ES6+ JavaScript. Project folders use no build step or `node_modules`; the hub site in `web/` is built separately
 - **Libraries:** only CDNs listed in `cdn-whitelist.json`. Otherwise open a library request first
 - **Paths:** relative only (`./style.css`, never `/style.css`)
 - **Storage:** prefix keys with the folder name (`pomodoro-timer:settings`). Never call `localStorage.clear()`
