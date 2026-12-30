@@ -31,7 +31,7 @@ assignees: ''
 - **Accessibility:** semantic HTML, labelled inputs, keyboard support, readable contrast
 - **Errors:** handle invalid input and failed or blocked browser APIs
 - **Works on load:** open `index.html` with zero console errors
-- Don't edit `.github/workflows/`, `scripts/` or `cdn-whitelist.json`
+- Don't edit `.github/workflows/`, `scripts/`, `web/` or `cdn-whitelist.json`
 - Read `CONTRIBUTING.md` before you start
 
 ## Workflow
@@ -39,9 +39,9 @@ assignees: ''
 2. Fork, clone and create a branch: `fix/<folder-name>-<short-description>`
 3. Make small commits: `fix(<folder-name>): <what changed>`
 4. Run `node scripts/validate.js` and fix every error
-5. **Only if you changed `project.json`:** run `node scripts/build-index.js`. Only `README.md`, `index.html` and
+5. **Only if you changed `project.json`:** run `node scripts/build-index.mts`. Only `README.md` and
    `sitemap.xml` should change. Commit them separately:
-   `docs: regenerate project index`. Then `node scripts/build-index.js --check` must pass
+   `docs: regenerate project index`. Then `node scripts/build-index.mts --check` must pass
 6. Push to your fork and open a PR to `main`
 
 ## Definition of done

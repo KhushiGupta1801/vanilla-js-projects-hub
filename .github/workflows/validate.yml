@@ -41,7 +41,7 @@ jobs:
 
             # Extract top-level project folders changed.
             # Shared docs, generated files, and the web app are not project folders.
-            PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|CODE_OF_CONDUCT\.md|PROJECT_IDEAS\.md|NEW-ISSUES\.md|first-contribution\.md|\.gitignore|sitemap\.xml|robots\.txt|web/|assets/|index\.html|style\.css|leaderboard\.(html|css)|how-it-works\.(html|css)|project\.json)' | cut -d/ -f1 | sort -u || true)
+            PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|CODE_OF_CONDUCT\.md|PROJECT_IDEAS\.md|NEW-ISSUES\.md|first-contribution\.md|\.gitignore|sitemap\.xml|robots\.txt|web/|assets/)' | cut -d/ -f1 | sort -u || true)
             FOLDER_COUNT=$(echo "$PROJECT_FOLDERS" | grep -v '^$' | wc -l)
 
             if [ "$FOLDER_COUNT" -gt 1 ]; then

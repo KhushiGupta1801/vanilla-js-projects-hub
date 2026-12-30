@@ -56,6 +56,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp -R web/build/client/vanilla-js-projects-hub/. _site/
+          cp -R web/build/client/assets _site/assets
           cp web/build/client/index.html _site/404.html
           cp robots.txt sitemap.xml _site/
           test -f _site/index.html
