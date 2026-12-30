@@ -1,6 +1,4 @@
 declare module "virtual:projects-data" {
-  import type { HomeData } from "../lib/homeData";
-
-  const data: HomeData;
+  const data: import("../lib/homeData").HomeData;
   export default data;
 }
