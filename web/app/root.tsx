@@ -15,7 +15,6 @@ import { withBase } from "./lib/base";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./lib/theme";
 import geistFontUrl from "./fonts/Geist-Variable.woff2?url";
 import "./styles/tailwind.css";
-import "./styles/style.css";
 
 export const links: Route.LinksFunction = () => [
   {

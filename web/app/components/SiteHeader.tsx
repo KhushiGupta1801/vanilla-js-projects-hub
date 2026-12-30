@@ -125,7 +125,11 @@ export function SiteHeader() {
   const isLeaderboard = pathname === "/leaderboard";
   const isHowItWorks = pathname === "/how-it-works";
 
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetState, setSheetState] = useState({
+    open: false,
+    locationKey: location.key,
+  });
+  const sheetOpen = sheetState.open && sheetState.locationKey === location.key;
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<HomeSection>("home");
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -193,7 +197,7 @@ export function SiteHeader() {
 
   const closeSheet = useCallback(
     (returnFocus: boolean) => {
-      setSheetOpen(false);
+      setSheetState((current) => ({ ...current, open: false }));
       if (detailsRef.current) detailsRef.current.open = false;
       if (returnFocus) {
         window.requestAnimationFrame(() => getTrigger()?.focus());
@@ -202,15 +206,13 @@ export function SiteHeader() {
     [getTrigger],
   );
 
-  const openSheet = useCallback((open: boolean) => {
-    setSheetOpen(open);
-  }, []);
-
-  // Close the sheet on route changes without stealing focus.
-  useEffect(() => {
-    setSheetOpen(false);
-    if (detailsRef.current) detailsRef.current.open = false;
-  }, [location.key]);
+  // The derived open state closes the sheet automatically on route changes.
+  const openSheet = useCallback(
+    (open: boolean) => {
+      setSheetState({ open, locationKey: location.key });
+    },
+    [location.key],
+  );
 
   // Background inert, scroll lock, focus trap, Escape and resize handling.
   useEffect(() => {
