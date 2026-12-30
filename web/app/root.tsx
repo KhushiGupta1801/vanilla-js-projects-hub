@@ -20,18 +20,23 @@ import "./styles/style.css";
 export const links: Route.LinksFunction = () => [
   {
     rel: "icon",
-    type: "image/png",
-    href: withBase("assets/icons/logo.png"),
-  },
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
+    type: "image/svg+xml",
+    href: withBase("favicon.svg"),
   },
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+    rel: "icon",
+    type: "image/x-icon",
+    href: withBase("favicon.ico"),
+    sizes: "16x16 32x32 48x48",
+  },
+  {
+    rel: "apple-touch-icon",
+    href: withBase("apple-touch-icon.png"),
+    sizes: "180x180",
+  },
+  {
+    rel: "manifest",
+    href: withBase("site.webmanifest"),
   },
 ];
 

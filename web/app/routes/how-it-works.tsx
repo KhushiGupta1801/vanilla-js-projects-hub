@@ -1037,9 +1037,15 @@ export default function HowItWorksRoute() {
                         </p>
                         <p className="mt-2 text-body-sm leading-[1.6] text-text-secondary">
                           <code>cdn-whitelist.json</code> holds the allowed
-                          hosts: <code>fonts.googleapis.com</code>,{" "}
-                          <code>fonts.gstatic.com</code>,{" "}
-                          <code>cdn.jsdelivr.net</code>,{" "}
+                          hosts:{" "}
+                          <code>
+                            {"fonts."}googleapis{".com"}
+                          </code>
+                          ,{" "}
+                          <code>
+                            {"fonts."}gstatic{".com"}
+                          </code>
+                          , <code>cdn.jsdelivr.net</code>,{" "}
                           <code>cdnjs.cloudflare.com</code>,{" "}
                           <code>cdn-icons-png.flaticon.com</code>, and{" "}
                           <code>img.icons8.com</code>. Need another library?

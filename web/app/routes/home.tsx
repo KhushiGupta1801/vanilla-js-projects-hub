@@ -24,7 +24,7 @@ import { buildPageMeta } from "../lib/seo";
 
 export function meta(): MetaDescriptor[] {
   const count = homeData.projects.length;
-  const description = `Browse ${count} free vanilla JavaScript projects — games, calculators, timers, and API apps. Every project is open source, beginner-friendly, and open to contributions.`;
+  const description = `Browse ${count} open-source vanilla JavaScript projects — games, calculators, timers, and API apps. Learn, inspect the code, and contribute without a build step.`;
   const socialTitle = `${count} Free Vanilla JavaScript Projects to Learn & Build`;
 
   const jsonLd = {
