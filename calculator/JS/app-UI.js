@@ -73,6 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Keyboard Event Listener ---
   window.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey){
+      return;
+    }
     const key = event.key;
 
     if (/^[0-9+\-*/%().]$/.test(key)) {

@@ -4,7 +4,7 @@ A curated collection of vanilla JavaScript projects built for beginners and deve
 
 **[Browse the live hub →](https://sarfarosh-0.github.io/vanilla-js-projects-hub/)**
 
-No JavaScript frameworks or complex build steps—just pure **HTML5**, **CSS3 / Tailwind**, and **ES6+ JavaScript**.
+Every project in the hub is pure **HTML5**, **CSS3 / Tailwind**, and **ES6+ JavaScript**—no framework or build step is needed to run it.
 
 ---
 
@@ -12,6 +12,20 @@ No JavaScript frameworks or complex build steps—just pure **HTML5**, **CSS3 / 
 
 1. **Learn by Building**: Explore real-world vanilla JavaScript projects ranging from beginner DOM widgets to intermediate stateful apps.
 2. **Learn Open Source**: Practice the complete GitHub open source workflow—forking, branching, coding to specification, submitting PRs, and participating in code reviews.
+
+---
+
+## 🌐 The Hub Website
+
+The gallery site (home, leaderboard, and how-it-works pages) lives in [`web/`](./web) and is built with React Router, Vite, and TypeScript. It is a client-rendered SPA with prerendered HTML routes, deployed under `/vanilla-js-projects-hub/`.
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Running `npm run build` inside `web/` writes the prerendered pages to `web/build/client/vanilla-js-projects-hub/`. The GitHub Pages workflow assembles `_site/` from that output, the root `sitemap.xml`/`robots.txt`, and every project folder. Project contributors do not need to install or build `web/` to add a project.
 
 ---
 
@@ -50,7 +64,7 @@ No JavaScript frameworks or complex build steps—just pure **HTML5**, **CSS3 / 
 
 <!-- PROJECTS-TABLE-END -->
 
-> This table and the [landing page](./index.html) are generated from each project's `project.json`. Run `node scripts/build-index.js` after changing project metadata.
+> The project table above and [`sitemap.xml`](./sitemap.xml) are generated from each project's `project.json`. Run `node scripts/build-index.mts` after changing project metadata and commit both files. The hub website reads the same project data during its build.
 
 ---
 
@@ -68,7 +82,7 @@ Check out our [Contributing Guide](CONTRIBUTING.md) and [First Contribution Guid
 
 ## 🏆 Leaderboard: How Ranking Works
 
-The [leaderboard](./leaderboard.html) rewards building projects. Only contributors with at least one authored project in the selected range appear. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
+The [leaderboard](https://sarfarosh-0.github.io/vanilla-js-projects-hub/leaderboard/) rewards building projects. Only contributors with at least one authored project in the selected range appear. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
 
 - **Projects:** A top-level folder with a valid `project.json`. Credit goes only to the `author` field (GitHub usernames are compared case-insensitively; `contributors` is ignored). A project's date is when its `project.json` was first committed; renamed folders keep their original date.
 - **Lines of code:** Surviving, non-blank lines from `git blame` in tracked `.js`, `.html`, and `.css` files inside project folders. `*.min.js`, `*.min.css`, and anything under `vendor/` or `lib/` are excluded.

@@ -11,8 +11,11 @@ const IGNORED_DIRS = new Set([
   "scripts",
   "docs",
   "scratch",
-  // Shared assets for the root landing page, not a project folder.
+  // Shared assets for the hub site, not a project folder.
   "assets",
+  // The React Router hub website and local deployment output.
+  "web",
+  "_site",
 ]);
 
 let errors = [];

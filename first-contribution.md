@@ -56,9 +56,9 @@ If you are adding a new project:
 3. Check relative links and verify that everything loads cleanly when opening `index.html`.
 
 ### Step 6: Validate Your Changes Locally
-If you added or changed a `project.json`, regenerate the README project table and landing page:
+If you added or changed a `project.json`, regenerate the README project table and `sitemap.xml` (Node.js 24+):
 ```bash
-node scripts/build-index.js
+node scripts/build-index.mts
 ```
 Then run the validation script that mirrors our automated CI checks:
 ```bash
@@ -67,9 +67,11 @@ node scripts/validate.js
 Fix any errors highlighted in the output before committing.
 
 ### Step 7: Commit and Push
-Stage only the files for your project:
+Stage your project files, plus the generated files if you changed `project.json`:
 ```bash
 git add memory-game/
+# Only if project.json changed:
+git add README.md sitemap.xml
 git commit -m "Add memory-game project"
 git push -u origin add-my-awesome-project
 ```
