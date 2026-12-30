@@ -3,29 +3,20 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
   type SyntheticEvent,
 } from "react";
 import { Link, type MetaDescriptor } from "react-router";
 import homeData from "virtual:projects-data";
+import { Hero } from "../components/home/Hero";
+import { StatsStrip } from "../components/home/StatsStrip";
 import { ProjectCard, projectDemoUrl } from "../components/ProjectCard";
 import {
   ArrowRightIcon,
-  BoltIcon,
   ChevronDownIcon,
   CloseIcon,
-  CommitIcon,
-  FolderIcon,
-  GitHubIcon,
-  RocketIcon,
   SearchIcon,
-  StarIcon,
-  UsersIcon,
 } from "../components/Icons";
-import { useGitHubStats } from "../hooks/useGitHubStats";
 import { REPO_URL, SITE_URL, withBase } from "../lib/base";
-import type { GitHubStatsView } from "../hooks/useGitHubStats";
-import type { StatKey } from "../lib/githubStats";
 import { MAX_TAG_CHIPS } from "../../../scripts/lib/projectMeta.mts";
 import {
   INITIAL_FILTER_STATE,
@@ -66,106 +57,6 @@ export function meta(): MetaDescriptor[] {
     }),
     { "script:ld+json": jsonLd },
   ];
-}
-
-const STAT_IDS: Record<StatKey, string> = {
-  stars: "statStars",
-  commits: "statCommits",
-  contributors: "statContributors",
-};
-
-const STAT_LOADING_LABELS: Record<StatKey, string> = {
-  stars: "Loading GitHub stars",
-  commits: "Loading commit count",
-  contributors: "Loading contributor count",
-};
-
-const GITHUB_STAT_CARDS = [
-  {
-    key: "stars",
-    label: "GitHub Stars",
-    icon: <StarIcon className="icon stat-icon" />,
-  },
-  {
-    key: "commits",
-    label: "Commits",
-    icon: <CommitIcon className="icon stat-icon" />,
-  },
-  {
-    key: "contributors",
-    label: "Contributors",
-    icon: <UsersIcon className="icon stat-icon" />,
-  },
-] as const;
-
-function StatCard({
-  statKey,
-  label,
-  icon,
-  view,
-}: {
-  statKey: StatKey;
-  label: string;
-  icon: ReactNode;
-  view: GitHubStatsView;
-}) {
-  const card = view.cards[statKey];
-
-  return (
-    <div className="stat" data-stat-card={statKey} hidden={card.hidden}>
-      {icon}
-      <span
-        className={`stat-value${card.loading ? " stat-loading" : ""}`}
-        id={STAT_IDS[statKey]}
-        data-stat-value
-        aria-busy={card.loading ? "true" : undefined}
-      >
-        {card.loading ? (
-          <span className="sr-only">{STAT_LOADING_LABELS[statKey]}</span>
-        ) : (
-          card.value
-        )}
-      </span>
-      <span className="stat-label">{label}</span>
-    </div>
-  );
-}
-
-function StatsBar() {
-  const statsView = useGitHubStats();
-
-  return (
-    <>
-      <div className="stats-bar">
-        <div className="stat">
-          <FolderIcon className="icon stat-icon" />
-          <span className="stat-value">{homeData.projects.length}</span>
-          <span className="stat-label">Projects</span>
-        </div>
-        <div className="stat">
-          <UsersIcon className="icon stat-icon" />
-          <span className="stat-value">100%</span>
-          <span className="stat-label">Open Source</span>
-        </div>
-        {GITHUB_STAT_CARDS.map(({ key, label, icon }) => (
-          <StatCard
-            key={key}
-            statKey={key}
-            label={label}
-            icon={icon}
-            view={statsView}
-          />
-        ))}
-      </div>
-      <p className="stats-note" data-stats-note hidden={!statsView.showNote}>
-        Some live GitHub statistics could not be loaded right now.{" "}
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-          View them on GitHub
-        </a>
-        .
-      </p>
-    </>
-  );
 }
 
 export default function HomeRoute() {
@@ -285,75 +176,8 @@ export default function HomeRoute() {
 
   return (
     <main id="main">
-      <section className="hero" id="home" aria-labelledby="hero-title">
-        <div className="container hero-inner">
-          <div className="hero-copy">
-            <p className="hero-badge">
-              <BoltIcon className="icon icon-sm" />
-              <span>Learn · Build · Contribute</span>
-            </p>
-
-            <h1 className="hero-title" id="hero-title">
-              Vanilla JavaScript
-              <span>Projects Hub.</span>
-            </h1>
-
-            <p className="hero-lead">
-              Build projects, strengthen your JavaScript fundamentals, and
-              contribute to open source — all with plain HTML, CSS, and
-              JavaScript.
-            </p>
-
-            <div className="hero-actions">
-              <a className="btn btn-primary hero-cta-primary" href="#projects">
-                <RocketIcon className="icon" />
-                <span>Explore Projects</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
-              </a>
-              <a
-                className="btn btn-secondary hero-cta-secondary"
-                href="#contribute"
-              >
-                <GitHubIcon className="icon" />
-                <span>Contribute Now</span>
-              </a>
-            </div>
-
-            <ul className="hero-highlights" aria-label="Project highlights">
-              <li className="hero-highlight">
-                <FolderIcon className="icon icon-sm" />
-                <span>{homeData.projects.length} projects</span>
-              </li>
-              <li className="hero-highlight">
-                <StarIcon className="icon icon-sm" />
-                <span>100% open source</span>
-              </li>
-              <li className="hero-highlight">
-                <UsersIcon className="icon icon-sm" />
-                <span>Beginner friendly</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="hero-art">
-            <img
-              src={withBase("assets/images/hero-laptop.png")}
-              alt="An open laptop displaying JavaScript code, surrounded by green leaves and floating code symbols."
-              width="577"
-              height="433"
-              fetchPriority="high"
-              decoding="async"
-              draggable="false"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="stats-section" aria-label="Project statistics">
-        <div className="container">
-          <StatsBar />
-        </div>
-      </section>
+      <Hero count={homeData.projects.length} projects={homeData.projects} />
+      <StatsStrip projectCount={homeData.projects.length} />
 
       <section
         className="section projects-section"
@@ -398,7 +222,11 @@ export default function HomeRoute() {
 
           <div className="filters">
             <div className="filter-toolbar">
-              <div className="search" role="search" aria-label="Search projects">
+              <div
+                className="search"
+                role="search"
+                aria-label="Search projects"
+              >
                 <SearchIcon className="icon search-icon" />
                 <label className="sr-only" htmlFor="project-search">
                   Search projects
@@ -629,8 +457,8 @@ export default function HomeRoute() {
             <SearchIcon className="icon empty-state-icon" />
             <h3>No projects found</h3>
             <p>
-              No projects match your current search and filters. Try a
-              different keyword or clear the filters to see every project.
+              No projects match your current search and filters. Try a different
+              keyword or clear the filters to see every project.
             </p>
             <button
               type="button"
