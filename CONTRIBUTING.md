@@ -24,13 +24,13 @@ We encourage contributors of all skill levels to participate:
   - `index.html` (main entry point)
   - `README.md` (project documentation with "What I learned")
   - `project.json` (metadata for directory & index generation)
-- **Single project per PR**: All changes in your pull request must be contained within that single project folder. The hub website in `web/`, automation in `scripts/` and `.github/workflows/`, and generated files are maintainer-managed.
+- **Single project per PR**: All project changes in your pull request must be contained within that single project folder. If project metadata changes, also include the regenerated `README.md` and `sitemap.xml`. The hub website in `web/` and automation in `scripts/` and `.github/workflows/` are maintainer-managed.
 - **Relative paths only**: Always reference local assets relatively (`style.css` or `./style.css`, **never** `/style.css`).
 - **Generated files**: The project table in `README.md` and `sitemap.xml` are generated from project metadata. After changing a `project.json`, run `node scripts/build-index.mts` (Node.js 24+) and commit the regenerated `README.md` and `sitemap.xml`. The hub website in `web/` reads project metadata during its build, but adding or updating a project does not require you to install or build the website.
 
 ### 2. Technology Constraints
 - **Pure Vanilla**: HTML5, CSS3, vanilla JavaScript (ES6+), and standard browser APIs only.
-- **No Build Steps**: No Node.js build pipelines (Vite, Webpack, Babel), no `node_modules`, and no committed minified bundles.
+- **No Build Steps (project folders)**: No Node.js build pipelines (Vite, Webpack, Babel), no `node_modules`, and no committed minified bundles. The hub website in `web/` is built separately; project contributors do not need to install or build it.
 - **CDN Whitelist**:
   - CSS / Utility: Tailwind CSS (standalone / CDN)
   - Charts: Chart.js
@@ -114,6 +114,10 @@ If you are new to Git and GitHub, read our comprehensive [First Contribution Gui
    ```
 5. **Develop and test your project**:
    - Double check all required files (`index.html`, `README.md`, `project.json`).
+   - If you added or changed `project.json`, regenerate the README table and `sitemap.xml`:
+     ```bash
+     node scripts/build-index.mts
+     ```
    - Run the validation script locally:
      ```bash
      node scripts/validate.js
