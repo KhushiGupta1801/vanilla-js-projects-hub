@@ -10,6 +10,7 @@ import type { Route } from "./+types/root";
 import { SiteLayout } from "./components/SiteLayout";
 import { withBase } from "./lib/base";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "./lib/theme";
+import geistFontUrl from "./fonts/Geist-Variable.woff2?url";
 import "./styles/tailwind.css";
 import "./styles/style.css";
 
@@ -39,6 +40,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <meta name="theme-color" content={THEME_COLORS.light} />
+        <link
+          rel="preload"
+          href={geistFontUrl}
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <Meta />
         <Links />
       </head>

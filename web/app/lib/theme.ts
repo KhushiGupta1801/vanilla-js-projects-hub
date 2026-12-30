@@ -2,8 +2,8 @@ export type Theme = "dark" | "light";
 
 export const THEME_STORAGE_KEY = "vanilla-hub:theme";
 export const THEME_COLORS: Record<Theme, string> = {
-  dark: "#10150f",
-  light: "#315b3d",
+  light: "#FFFFFF",
+  dark: "#0B0B0C",
 };
 
 // Runs before first paint so the root element always has an explicit palette.
@@ -29,6 +29,11 @@ export const THEME_INIT_SCRIPT = `(function () {
         : "light";
 
   root.setAttribute("data-theme", theme);
+  root.style.colorScheme = theme;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", theme === "dark" ? "#0B0B0C" : "#FFFFFF");
+  }
 })();`;
 
 export function readStoredTheme(): Theme | null {
@@ -54,6 +59,7 @@ export function applyThemeToDocument(theme: Theme): void {
     "data-theme",
     isDark ? "dark" : "light",
   );
+  document.documentElement.style.colorScheme = theme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]',
   );
