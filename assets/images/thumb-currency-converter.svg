@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="t">
+  <title id="t">Currency converter illustration</title>
+  <rect width="400" height="300" fill="#2A9D8F"/>
+  <circle cx="126" cy="138" r="62" fill="#F7F7F5" stroke="#1B1B1F" stroke-width="4"/>
+  <text x="126" y="160" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="64" font-weight="500" fill="#1B1B1F">$</text>
+  <circle cx="252" cy="184" r="46" fill="#F2B84B" stroke="#1B1B1F" stroke-width="4"/>
+  <text x="252" y="200" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="48" font-weight="500" fill="#1B1B1F">€</text>
+  <path d="M250 64c36 16 58 48 58 86" fill="none" stroke="#1B1B1F" stroke-width="6" stroke-linecap="square"/>
+  <path d="M296 132l12 22 18-18z" fill="#1B1B1F"/>
+  <path d="M84 232c30 14 64 14 96 0" fill="none" stroke="#F7F7F5" stroke-width="6" stroke-linecap="square"/>
+  <path d="M88 214l-12 18 20 8z" fill="#F7F7F5"/>
+</svg>

@@ -1,6 +1,11 @@
+import { ArrowUpRight, Code2, KeyRound, UserRound } from "lucide-react";
 import { withBase } from "../lib/base";
+import { cx } from "../lib/cx";
 import type { HomeProject } from "../lib/homeData";
-import { ExternalIcon, GitHubIcon, KeyIcon } from "./Icons";
+import { MAX_TAG_CHIPS } from "../../../scripts/lib/projectMeta.mts";
+import { Badge } from "./ui/Badge";
+import { buttonClasses } from "./ui/Button";
+import { DifficultyBadge } from "./ui/DifficultyBadge";
 
 interface ProjectCardProps {
   project: HomeProject;
@@ -18,88 +23,136 @@ export function ProjectCard({
   demoUrl,
 }: ProjectCardProps) {
   const author = project.author.trim();
+  const visibleTags = project.tags.slice(0, MAX_TAG_CHIPS);
 
   return (
     <article
-      className={`project-card${isExtra ? " is-extra" : ""}`}
+      className={cx(
+        "flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:border-line-strong",
+        isExtra
+          ? "[html.js_&]:hidden [html.js_.is-expanded_&]:flex [html.js_.is-filtering_&]:flex"
+          : "",
+      )}
       data-project-card
       data-difficulty={project.difficulty}
       data-tags={project.tags.join(" ")}
       data-search={project.searchText}
       hidden={hidden}
     >
-      <div className="project-thumb">
+      <div className="aspect-[4/3] w-full overflow-hidden border-b border-line bg-surface-muted">
         <img
           src={thumbnailUrl}
           alt=""
-          width="120"
-          height="140"
+          width={400}
+          height={300}
           loading="lazy"
           decoding="async"
           draggable="false"
+          className="h-full w-full object-cover"
         />
       </div>
-      <div className="project-body">
-        <div className="project-title-row">
-          <h3 className="project-title">
-            <a href={demoUrl}>{project.name}</a>
-          </h3>
-          <span className={`badge badge-${project.difficulty}`}>
-            {project.difficultyLabel}
-          </span>
-        </div>
-        {author ? (
-          <p className="project-author">
-            by{" "}
+
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 font-sans text-card-title leading-[1.35] font-semibold tracking-[-0.01em] text-text">
             <a
-              className="project-author-name"
-              href={`https://github.com/${encodeURIComponent(author)}`}
+              href={demoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              {author}
+              {project.name}
             </a>
+          </h3>
+          <DifficultyBadge
+            difficulty={project.difficulty}
+            label={project.difficultyLabel}
+            className="mt-0.5 shrink-0"
+          />
+        </div>
+
+        {author ? (
+          <p className="mt-1.5 flex min-w-0 items-center gap-1 text-caption leading-[1.45] text-text-muted">
+            <UserRound
+              className="size-4 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span className="truncate">
+              by{" "}
+              <a
+                href={`https://github.com/${encodeURIComponent(author)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-text hover:underline hover:underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                {author}
+              </a>
+            </span>
           </p>
         ) : null}
-        <p className="project-desc">{project.description}</p>
-        {project.tags.length > 0 ? (
-          <ul className="project-tags" aria-label="Technologies">
-            {project.tags.map((tag, index) => (
-              <li className="project-tag" key={tag}>
-                {project.tagLabels[index] ?? tag}
+
+        <p className="mt-3 text-body-sm leading-[1.55] text-text-secondary">
+          {project.description}
+        </p>
+
+        {visibleTags.length > 0 ? (
+          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+            {visibleTags.map((tag, index) => (
+              <li key={tag}>
+                <Badge>{project.tagLabels[index] ?? tag}</Badge>
               </li>
             ))}
           </ul>
         ) : null}
+
         {project.requiresApiKey ? (
-          <p className="project-note">
-            <KeyIcon className="icon icon-xs" />
-            <span>API key required</span>
+          <p className="mt-4 inline-flex items-center gap-2 self-start rounded-control border border-line bg-surface px-2.5 py-1.5 text-caption leading-[1.45] font-medium text-text-secondary">
+            <KeyRound
+              className="size-4 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span>Requires an API key</span>
           </p>
         ) : null}
-      </div>
-      <span className="project-divider" aria-hidden="true"></span>
-      <div className="project-actions">
-        <a
-          className="btn-card btn-card-primary"
-          href={demoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Live demo of ${project.name}`}
-        >
-          <span>Live Demo</span>
-          <ExternalIcon className="icon icon-xs" />
-        </a>
-        <a
-          className="btn-card btn-card-outline"
-          href={project.codeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`View code for ${project.name}`}
-        >
-          <span>View Code</span>
-          <GitHubIcon className="icon icon-xs" />
-        </a>
+
+        <div className="mt-auto flex items-center gap-2 pt-5">
+          <a
+            className={buttonClasses({
+              variant: "secondary",
+              className: "min-w-0 flex-1 px-3",
+            })}
+            href={demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Live demo of ${project.name}`}
+          >
+            <span>Live Demo</span>
+            <ArrowUpRight
+              className="size-4 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </a>
+          <a
+            className={buttonClasses({
+              variant: "ghost",
+              className: "min-w-0 flex-1 px-3",
+            })}
+            href={project.codeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View code for ${project.name}`}
+          >
+            <Code2
+              className="size-4 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span>View Code</span>
+          </a>
+        </div>
       </div>
     </article>
   );

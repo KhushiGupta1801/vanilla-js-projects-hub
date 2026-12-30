@@ -1,12 +1,7 @@
 import { Link, useLocation } from "react-router";
-import { REPO_URL, withBase } from "../lib/base";
-import {
-  ArrowRightIcon,
-  ExternalIcon,
-  GitHubIcon,
-  InstagramIcon,
-  LinkedInIcon,
-} from "./Icons";
+import { REPO_URL } from "../lib/base";
+import { BrandMark } from "./BrandMark";
+import { buttonClasses } from "./ui/Button";
 
 function normalizePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) {
@@ -15,189 +10,162 @@ function normalizePath(pathname: string): string {
   return pathname;
 }
 
+const LINK_GROUPS = [
+  {
+    title: "Quick Links",
+    links: [
+      { label: "Home", to: { pathname: "/", hash: "#home" }, internal: true },
+      {
+        label: "Projects",
+        to: { pathname: "/", hash: "#projects" },
+        internal: true,
+      },
+      { label: "Leaderboard", to: "/leaderboard", internal: true },
+      { label: "How it works", to: "/how-it-works", internal: true },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "GitHub Repository", href: REPO_URL },
+      {
+        label: "Contribution Guide",
+        href: `${REPO_URL}/blob/main/CONTRIBUTING.md`,
+      },
+      {
+        label: "First Contribution Guide",
+        href: `${REPO_URL}/blob/main/first-contribution.md`,
+      },
+      {
+        label: "Code of Conduct",
+        href: `${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`,
+      },
+      { label: "License", href: `${REPO_URL}/blob/main/LICENSE` },
+    ],
+  },
+  {
+    title: "Connect",
+    links: [
+      { label: "GitHub", href: "https://github.com/sarfarosh-0" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/sarfarosh-xxi/" },
+      { label: "Instagram", href: "https://www.instagram.com/sarfarosh_0/" },
+    ],
+  },
+] as const;
+
 export function SiteFooter() {
   const { pathname: rawPathname } = useLocation();
   const pathname = normalizePath(rawPathname);
+  const isHome = pathname === "/" || pathname === "";
   const isLeaderboard = pathname === "/leaderboard";
   const isHowItWorks = pathname === "/how-it-works";
 
   return (
-    <footer className="site-footer" id="about">
-      <div className="container footer-main">
-        <div className="footer-brand-col">
-          <Link className="footer-brand" to={{ pathname: "/", hash: "#home" }}>
-            <span className="footer-logo" aria-hidden="true">
-              JS
-            </span>
-            <span className="footer-brand-name">
-              Vanilla JS
-              <br />
-              Projects Hub
-            </span>
-          </Link>
-          <p className="footer-tagline">Build. Learn. Grow.</p>
-          <p className="footer-blurb">
-            A community collection of vanilla JavaScript projects for learning,
-            building, and contributing to open source.
-          </p>
-          <ul className="socials" aria-label="Social media">
-            <li>
-              <a
-                className="social-link"
-                href="https://github.com/sarfarosh-0"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-              >
-                <GitHubIcon />
-              </a>
-            </li>
-            <li>
-              <a
-                className="social-link"
-                href="https://www.linkedin.com/in/sarfarosh-xxi/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-              >
-                <LinkedInIcon />
-              </a>
-            </li>
-            <li>
-              <a
-                className="social-link"
-                href="https://www.instagram.com/sarfarosh_0/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-              >
-                <InstagramIcon />
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <nav className="footer-col" aria-label="Quick links">
-          <h3>Quick Links</h3>
-          <ul className="footer-links">
-            <li>
-              <Link to={{ pathname: "/", hash: "#home" }}>Home</Link>
-            </li>
-            <li>
-              <Link to={{ pathname: "/", hash: "#projects" }}>Projects</Link>
-            </li>
-            <li>
-              <Link to="/leaderboard" aria-current={isLeaderboard ? "page" : undefined}>
-                Leaderboard
-              </Link>
-            </li>
-            <li>
-              <Link to="/how-it-works" aria-current={isHowItWorks ? "page" : undefined}>
-                How it works
-              </Link>
-            </li>
-          </ul>
-        </nav>
-
-        <nav className="footer-col" aria-label="Resources">
-          <h3>Resources</h3>
-          <ul className="footer-links">
-            <li>
-              <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-                GitHub Repository
-              </a>
-            </li>
-            <li>
+    <footer id="about" className="px-[clamp(16px,0.5rem+2vw,32px)] pt-8 pb-10">
+      <div className="mx-auto w-full max-w-[1200px] rounded-card border border-line bg-surface-footer px-[clamp(28px,1rem+3vw,48px)] py-[clamp(28px,1rem+3vw,48px)]">
+        {!isHome ? (
+          <div className="border-b border-line pb-10 text-center">
+            <h2 className="text-section-title leading-[1.15] font-semibold tracking-[-0.02em] text-text">
+              Ready to Contribute?
+            </h2>
+            <p className="mx-auto mt-3 max-w-[52ch] text-body-sm leading-[1.55] text-text-secondary sm:text-body">
+              Choose an issue, build or improve a project, and open your first
+              pull request. Every contribution counts.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <a
                 href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
                 target="_blank"
                 rel="noopener noreferrer"
+                className={buttonClasses({
+                  variant: "primary",
+                  size: "lg",
+                  className: "w-full sm:w-auto",
+                })}
               >
-                Contribution Guide
+                Start contributing
               </a>
-            </li>
-            <li>
-              <a
-                href={`${REPO_URL}/blob/main/first-contribution.md`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={{ pathname: "/", hash: "#projects" }}
+                className={buttonClasses({
+                  variant: "secondary",
+                  size: "lg",
+                  className: "w-full sm:w-auto",
+                })}
               >
-                First Contribution Guide
-              </a>
-            </li>
-            <li>
-              <a
-                href={`${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Code of Conduct
-              </a>
-            </li>
-            <li>
-              <a
-                href={`${REPO_URL}/blob/main/LICENSE`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                License
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        <div className="footer-col footer-involved">
-          <h3>Get Involved</h3>
-          {isLeaderboard ? (
-            <>
-              <p>
-                Find a project to improve, open an issue, or share your first
-                pull request with the community.
-              </p>
-              <a
-                className="footer-cta"
-                href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Read the Contribution Guide</span>
-                <ExternalIcon className="icon icon-sm" />
-              </a>
-            </>
-          ) : (
-            <>
-              <p>
-                Build a new project, climb the leaderboard, or share your first
-                pull request with the community.
-              </p>
-              <Link className="footer-cta" to="/leaderboard">
-                <span>View Leaderboard</span>
-                <ArrowRightIcon className="icon icon-sm" />
+                Browse projects
               </Link>
-            </>
-          )}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] lg:gap-12">
+          <div className="min-w-0">
+            <Link
+              to={{ pathname: "/", hash: "#home" }}
+              aria-label="Vanilla JS Projects Hub — home"
+              className="inline-flex min-h-11 items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              <BrandMark className="size-8" />
+              <span className="font-sans text-[1.0625rem] leading-none font-semibold tracking-[-0.02em] text-text">
+                Vanilla JS Projects Hub
+              </span>
+            </Link>
+            <p className="mt-4 max-w-[42ch] text-body-sm leading-[1.55] text-text-secondary">
+              A community collection of vanilla JavaScript projects for
+              learning, building, and contributing to open source.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+            {LINK_GROUPS.map((group) => (
+              <nav
+                key={group.title}
+                aria-label={group.title}
+                className="min-w-0"
+              >
+                <h3 className="font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase">
+                  {group.title}
+                </h3>
+                <ul className="mt-2">
+                  {group.links.map((link) => (
+                    <li key={link.label}>
+                      {"to" in link ? (
+                        <Link
+                          to={link.to}
+                          aria-current={
+                            (link.to === "/leaderboard" && isLeaderboard) ||
+                            (link.to === "/how-it-works" && isHowItWorks)
+                              ? "page"
+                              : undefined
+                          }
+                          className="inline-flex min-h-11 items-center text-body-sm leading-[1.55] text-text-secondary transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          {link.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center text-body-sm leading-[1.55] text-text-secondary transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          {link.label}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-caption leading-[1.45] text-text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>MIT License</p>
+          <p>Built by the open source community.</p>
         </div>
       </div>
-
-      <div className="container footer-bottom">
-        <p>
-          Made with <span className="heart" aria-hidden="true">❤️</span>
-          <span className="sr-only">love</span> by the Open Source Community
-        </p>
-        <p>MIT License</p>
-      </div>
-
-      <img
-        className="footer-decor"
-        src={withBase("assets/images/footer-leaves.png")}
-        alt=""
-        width="420"
-        height="170"
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
     </footer>
   );
 }

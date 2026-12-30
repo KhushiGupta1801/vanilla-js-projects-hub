@@ -1,32 +1,18 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type SyntheticEvent,
-} from "react";
-import { Link, type MetaDescriptor } from "react-router";
+import { useMemo, useRef, useState } from "react";
+import type { MetaDescriptor } from "react-router";
+import { ArrowDown, SearchX, X } from "lucide-react";
 import homeData from "virtual:projects-data";
+import { ContributionSection } from "../components/home/ContributionSection";
+import { Hero } from "../components/home/Hero";
+import { StatsStrip } from "../components/home/StatsStrip";
 import { ProjectCard, projectDemoUrl } from "../components/ProjectCard";
-import {
-  ArrowRightIcon,
-  BoltIcon,
-  ChevronDownIcon,
-  CloseIcon,
-  CommitIcon,
-  FolderIcon,
-  GitHubIcon,
-  RocketIcon,
-  SearchIcon,
-  StarIcon,
-  UsersIcon,
-} from "../components/Icons";
-import { useGitHubStats } from "../hooks/useGitHubStats";
-import { REPO_URL, SITE_URL, withBase } from "../lib/base";
-import type { GitHubStatsView } from "../hooks/useGitHubStats";
-import type { StatKey } from "../lib/githubStats";
-import { MAX_TAG_CHIPS } from "../../../scripts/lib/projectMeta.mts";
+import { Button } from "../components/ui/Button";
+import { FilterChip } from "../components/ui/FilterChip";
+import { SearchField } from "../components/ui/SearchField";
+import { SelectMenu } from "../components/ui/SelectMenu";
+import { SITE_URL, withBase } from "../lib/base";
+import { cx } from "../lib/cx";
+import { buildCuratedTopicOptions } from "../lib/curatedTopics";
 import {
   INITIAL_FILTER_STATE,
   computeHomeView,
@@ -38,7 +24,7 @@ import { buildPageMeta } from "../lib/seo";
 
 export function meta(): MetaDescriptor[] {
   const count = homeData.projects.length;
-  const description = `Browse ${count} free vanilla JavaScript projects — games, calculators, timers, and API apps. Every project is open source, beginner-friendly, and open to contributions.`;
+  const description = `Browse ${count} open-source vanilla JavaScript projects — games, calculators, timers, and API apps. Learn, inspect the code, and contribute without a build step.`;
   const socialTitle = `${count} Free Vanilla JavaScript Projects to Learn & Build`;
 
   const jsonLd = {
@@ -68,113 +54,28 @@ export function meta(): MetaDescriptor[] {
   ];
 }
 
-const STAT_IDS: Record<StatKey, string> = {
-  stars: "statStars",
-  commits: "statCommits",
-  contributors: "statContributors",
-};
-
-const STAT_LOADING_LABELS: Record<StatKey, string> = {
-  stars: "Loading GitHub stars",
-  commits: "Loading commit count",
-  contributors: "Loading contributor count",
-};
-
-const GITHUB_STAT_CARDS = [
-  {
-    key: "stars",
-    label: "GitHub Stars",
-    icon: <StarIcon className="icon stat-icon" />,
-  },
-  {
-    key: "commits",
-    label: "Commits",
-    icon: <CommitIcon className="icon stat-icon" />,
-  },
-  {
-    key: "contributors",
-    label: "Contributors",
-    icon: <UsersIcon className="icon stat-icon" />,
-  },
-] as const;
-
-function StatCard({
-  statKey,
-  label,
-  icon,
-  view,
-}: {
-  statKey: StatKey;
-  label: string;
-  icon: ReactNode;
-  view: GitHubStatsView;
-}) {
-  const card = view.cards[statKey];
-
-  return (
-    <div className="stat" data-stat-card={statKey} hidden={card.hidden}>
-      {icon}
-      <span
-        className={`stat-value${card.loading ? " stat-loading" : ""}`}
-        id={STAT_IDS[statKey]}
-        data-stat-value
-        aria-busy={card.loading ? "true" : undefined}
-      >
-        {card.loading ? (
-          <span className="sr-only">{STAT_LOADING_LABELS[statKey]}</span>
-        ) : (
-          card.value
-        )}
-      </span>
-      <span className="stat-label">{label}</span>
-    </div>
-  );
-}
-
-function StatsBar() {
-  const statsView = useGitHubStats();
-
-  return (
-    <>
-      <div className="stats-bar">
-        <div className="stat">
-          <FolderIcon className="icon stat-icon" />
-          <span className="stat-value">{homeData.projects.length}</span>
-          <span className="stat-label">Projects</span>
-        </div>
-        <div className="stat">
-          <UsersIcon className="icon stat-icon" />
-          <span className="stat-value">100%</span>
-          <span className="stat-label">Open Source</span>
-        </div>
-        {GITHUB_STAT_CARDS.map(({ key, label, icon }) => (
-          <StatCard
-            key={key}
-            statKey={key}
-            label={label}
-            icon={icon}
-            view={statsView}
-          />
-        ))}
-      </div>
-      <p className="stats-note" data-stats-note hidden={!statsView.showNote}>
-        Some live GitHub statistics could not be loaded right now.{" "}
-        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-          View them on GitHub
-        </a>
-        .
-      </p>
-    </>
-  );
-}
+const DIFFICULTY_ALL_LABEL = "All levels";
 
 export default function HomeRoute() {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
   const [queryInput, setQueryInput] = useState("");
-  const [moreOpen, setMoreOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const moreRef = useRef<HTMLDetailsElement>(null);
-  const summaryRef = useRef<HTMLElement>(null);
+
+  const topicOptions = useMemo(
+    () => buildCuratedTopicOptions(homeData.projects),
+    [],
+  );
+  const difficultyOptions = useMemo(
+    () => [
+      {
+        value: "",
+        label: DIFFICULTY_ALL_LABEL,
+        count: homeData.projects.length,
+      },
+      ...homeData.difficulties,
+    ],
+    [],
+  );
 
   const view = useMemo(
     () => computeHomeView(homeData.projects, filters, homeData.featuredCount),
@@ -183,40 +84,9 @@ export default function HomeRoute() {
   const activeFilters = getActiveFilters(
     filters,
     homeData.difficulties,
-    homeData.tags,
+    topicOptions,
     queryInput,
   );
-
-  const primaryTags = homeData.tags.slice(0, MAX_TAG_CHIPS);
-  const overflowTags = homeData.tags.slice(MAX_TAG_CHIPS);
-  const activeTag = homeData.tags.find((tag) => tag.value === filters.tag);
-  const activeOverflowTag = overflowTags.some(
-    (tag) => tag.value === filters.tag,
-  );
-  const moreLabel = activeOverflowTag && activeTag ? activeTag.label : "More";
-
-  useEffect(() => {
-    const handleDocumentClick = (event: MouseEvent) => {
-      if (!moreRef.current?.open) return;
-      const target = event.target as Node | null;
-      if (target && moreRef.current.contains(target)) return;
-      setMoreOpen(false);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && moreRef.current?.open) {
-        setMoreOpen(false);
-        summaryRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("click", handleDocumentClick);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("click", handleDocumentClick);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   const focusNextFrame = (callback: () => void) => {
     window.requestAnimationFrame(callback);
@@ -235,6 +105,10 @@ export default function HomeRoute() {
     focusNextFrame(() => {
       if (item.type === "query") {
         searchInputRef.current?.focus();
+        return;
+      }
+      if (item.type === "difficulty") {
+        document.getElementById("difficulty-filter")?.focus();
         return;
       }
       const target = document.querySelector<HTMLElement>(
@@ -256,7 +130,6 @@ export default function HomeRoute() {
       expanded: true,
     });
     setQueryInput("");
-    setMoreOpen(false);
     focusNextFrame(() => searchInputRef.current?.focus());
   };
 
@@ -266,6 +139,12 @@ export default function HomeRoute() {
       ...current,
       query: value.trim().toLowerCase(),
     }));
+  };
+
+  const clearSearch = () => {
+    setQueryInput("");
+    setFilters((current) => ({ ...current, query: "" }));
+    focusNextFrame(() => searchInputRef.current?.focus());
   };
 
   const toggleViewAll = () => {
@@ -279,311 +158,110 @@ export default function HomeRoute() {
     }
   };
 
-  const handleMoreToggle = (event: SyntheticEvent<HTMLDetailsElement>) => {
-    setMoreOpen(event.currentTarget.open);
-  };
-
   return (
     <main id="main">
-      <section className="hero" id="home" aria-labelledby="hero-title">
-        <div className="container hero-inner">
-          <div className="hero-copy">
-            <p className="hero-badge">
-              <BoltIcon className="icon icon-sm" />
-              <span>Learn · Build · Contribute</span>
-            </p>
-
-            <h1 className="hero-title" id="hero-title">
-              Vanilla JavaScript
-              <span>Projects Hub.</span>
-            </h1>
-
-            <p className="hero-lead">
-              Build projects, strengthen your JavaScript fundamentals, and
-              contribute to open source — all with plain HTML, CSS, and
-              JavaScript.
-            </p>
-
-            <div className="hero-actions">
-              <a className="btn btn-primary hero-cta-primary" href="#projects">
-                <RocketIcon className="icon" />
-                <span>Explore Projects</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
-              </a>
-              <a
-                className="btn btn-secondary hero-cta-secondary"
-                href="#contribute"
-              >
-                <GitHubIcon className="icon" />
-                <span>Contribute Now</span>
-              </a>
-            </div>
-
-            <ul className="hero-highlights" aria-label="Project highlights">
-              <li className="hero-highlight">
-                <FolderIcon className="icon icon-sm" />
-                <span>{homeData.projects.length} projects</span>
-              </li>
-              <li className="hero-highlight">
-                <StarIcon className="icon icon-sm" />
-                <span>100% open source</span>
-              </li>
-              <li className="hero-highlight">
-                <UsersIcon className="icon icon-sm" />
-                <span>Beginner friendly</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="hero-art">
-            <img
-              src={withBase("assets/images/hero-laptop.png")}
-              alt="An open laptop displaying JavaScript code, surrounded by green leaves and floating code symbols."
-              width="577"
-              height="433"
-              fetchPriority="high"
-              decoding="async"
-              draggable="false"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="stats-section" aria-label="Project statistics">
-        <div className="container">
-          <StatsBar />
-        </div>
-      </section>
+      <Hero count={homeData.projects.length} projects={homeData.projects} />
+      <StatsStrip projectCount={homeData.projects.length} />
 
       <section
-        className="section projects-section"
         id="projects"
         aria-labelledby="projects-heading"
+        className="mx-auto mt-[clamp(48px,2rem+4vw,96px)] w-[calc(100%-2*clamp(16px,0.5rem+2vw,32px))] max-w-[1200px]"
       >
-        <div className="container">
-          <div className="section-head">
-            <div className="section-head-copy">
-              <div className="section-title-row">
-                <img
-                  className="title-leaf"
-                  src={withBase("assets/icons/logo.png")}
-                  alt=""
-                  width="28"
-                  height="28"
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                />
-                <h2 id="projects-heading">Explore Our Projects</h2>
-              </div>
-              <p className="section-sub">
-                A collection of beginner-friendly and advanced JavaScript
-                projects.
-              </p>
-            </div>
-            <p className="head-note">
-              <img
-                className="curved-arrow"
-                src={withBase("assets/images/curved-arrow.svg")}
-                alt=""
-                width="56"
-                height="28"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
-              <span>Open to contributions</span>
-            </p>
+        <div className="max-w-[640px]">
+          <p className="font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase">
+            Explore
+          </p>
+          <h2
+            id="projects-heading"
+            className="mt-2 font-sans text-section-title leading-[1.15] font-semibold tracking-[-0.02em] text-text"
+          >
+            Explore projects
+          </h2>
+          <p className="mt-3 text-body leading-[1.6] text-text-secondary">
+            A collection of beginner-friendly and advanced JavaScript projects.
+          </p>
+        </div>
+
+        <div className="mt-6 hidden rounded-card border border-line bg-surface p-4 [html.js_&]:block md:p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <SearchField
+              id="project-search"
+              label="Search projects"
+              placeholder="Search by name, description or tag..."
+              value={queryInput}
+              onChange={handleSearchChange}
+              onClear={clearSearch}
+              inputRef={searchInputRef}
+              describedBy="filter-status"
+              controls="project-grid"
+            />
+            <SelectMenu
+              label="Difficulty"
+              options={difficultyOptions}
+              value={filters.difficulty}
+              onChange={(value) =>
+                setFilters((current) => ({ ...current, difficulty: value }))
+              }
+              triggerId="difficulty-filter"
+              className="w-full md:w-60 md:shrink-0"
+            />
           </div>
 
-          <div className="filters">
-            <div className="filter-toolbar">
-              <div className="search" role="search" aria-label="Search projects">
-                <SearchIcon className="icon search-icon" />
-                <label className="sr-only" htmlFor="project-search">
-                  Search projects
-                </label>
-                <input
-                  id="project-search"
-                  type="search"
-                  name="q"
-                  placeholder="Search by name or tag..."
-                  aria-controls="project-grid"
-                  aria-describedby="filter-status"
-                  value={queryInput}
-                  ref={searchInputRef}
-                  onChange={(event) => handleSearchChange(event.target.value)}
-                />
-                <button
-                  type="button"
-                  className="search-clear"
-                  data-search-clear
-                  hidden={queryInput.length === 0}
-                  aria-label="Clear search"
-                  title="Clear search"
-                  onClick={() => {
-                    setQueryInput("");
-                    setFilters((current) => ({ ...current, query: "" }));
-                    focusNextFrame(() => searchInputRef.current?.focus());
-                  }}
-                >
-                  <CloseIcon className="icon icon-xs" />
-                </button>
-              </div>
-              <button
-                type="button"
-                className={`clear-filters${view.filtering ? " is-visible" : ""}`}
-                data-clear-filters
-                onClick={clearFilters}
-              >
-                <CloseIcon className="icon icon-sm" />
-                <span>Clear filters</span>
-              </button>
-            </div>
-
-            <div className="filter-groups">
-              <div
-                className="filter-group"
-                role="group"
-                aria-label="Filter by difficulty"
-              >
-                <span className="filter-label" aria-hidden="true">
-                  Difficulty
-                </span>
-                <button
-                  type="button"
-                  className={`chip${filters.difficulty === "" ? " is-active" : ""}`}
-                  data-filter="difficulty"
-                  data-value=""
-                  aria-pressed={filters.difficulty === ""}
+          <div
+            className="mt-4 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by topic"
+          >
+            <span
+              className="mr-1 font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase"
+              aria-hidden="true"
+            >
+              Topic
+            </span>
+            {topicOptions.map((option) => {
+              const active = filters.tag === option.value;
+              return (
+                <FilterChip
+                  key={option.value}
+                  selected={active}
+                  count={option.count}
+                  data-filter="tag"
+                  data-value={option.value}
                   onClick={() =>
-                    setFilters((current) => ({ ...current, difficulty: "" }))
+                    setFilters((current) => ({
+                      ...current,
+                      tag: current.tag === option.value ? "" : option.value,
+                    }))
                   }
                 >
-                  All{" "}
-                  <span className="chip-count">{homeData.projects.length}</span>
-                </button>
-                {homeData.difficulties.map((option) => {
-                  const active = filters.difficulty === option.value;
-                  return (
-                    <button
-                      type="button"
-                      className={`chip${active ? " is-active" : ""}`}
-                      data-filter="difficulty"
-                      data-value={option.value}
-                      aria-pressed={active}
-                      key={option.value}
-                      onClick={() =>
-                        setFilters((current) => ({
-                          ...current,
-                          difficulty: option.value,
-                        }))
-                      }
-                    >
-                      {option.label}{" "}
-                      <span className="chip-count">{option.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span className="filter-separator" aria-hidden="true"></span>
-
-              <div
-                className="filter-group"
-                role="group"
-                aria-label="Filter by technology"
-              >
-                <span className="filter-label" aria-hidden="true">
-                  Technology
-                </span>
-                {primaryTags.map((option) => {
-                  const active = filters.tag === option.value;
-                  return (
-                    <button
-                      type="button"
-                      className={`chip${active ? " is-active" : ""}`}
-                      data-filter="tag"
-                      data-value={option.value}
-                      aria-pressed={active}
-                      key={option.value}
-                      onClick={() => {
-                        setFilters((current) => ({
-                          ...current,
-                          tag: current.tag === option.value ? "" : option.value,
-                        }));
-                        setMoreOpen(false);
-                      }}
-                    >
-                      {option.label}{" "}
-                      <span className="chip-count">{option.count}</span>
-                    </button>
-                  );
-                })}
-                {overflowTags.length > 0 ? (
-                  <details
-                    className={`more-filter${activeOverflowTag ? " has-active" : ""}`}
-                    open={moreOpen}
-                    ref={moreRef}
-                    onToggle={handleMoreToggle}
-                  >
-                    <summary className="chip chip-summary" ref={summaryRef}>
-                      <span data-more-label>{moreLabel}</span>
-                      <ChevronDownIcon className="icon icon-sm chevron" />
-                    </summary>
-                    <div className="more-menu">
-                      {overflowTags.map((option) => {
-                        const active = filters.tag === option.value;
-                        return (
-                          <button
-                            type="button"
-                            className="more-item"
-                            data-filter="tag"
-                            data-value={option.value}
-                            aria-pressed={active}
-                            key={option.value}
-                            onClick={() => {
-                              setFilters((current) => ({
-                                ...current,
-                                tag:
-                                  current.tag === option.value
-                                    ? ""
-                                    : option.value,
-                              }));
-                              setMoreOpen(false);
-                            }}
-                          >
-                            {option.label}{" "}
-                            <span className="chip-count">{option.count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </details>
-                ) : null}
-              </div>
-            </div>
+                  {option.label}
+                </FilterChip>
+              );
+            })}
           </div>
+        </div>
 
-          <div className="results-bar">
-            <p
-              className="filter-status"
-              id="filter-status"
-              role="status"
-              aria-live="polite"
-            >
-              {view.statusText}
-            </p>
-            <div
-              className="active-filters"
-              data-active-filters
-              hidden={activeFilters.length === 0}
-            >
-              <span className="active-filters-label" id="active-filters-label">
-                Active filters
+        <div className="mt-4 mb-4 hidden flex-col gap-3 [html.js_&]:flex sm:flex-row sm:items-center sm:justify-between">
+          <p
+            className="text-body-sm leading-[1.55] text-text-secondary"
+            id="filter-status"
+            role="status"
+            aria-live="polite"
+          >
+            {view.statusText}
+          </p>
+
+          {activeFilters.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase"
+                id="active-filters-label"
+              >
+                Active
               </span>
               <ul
-                className="active-filter-list"
+                className="flex flex-wrap items-center gap-2"
                 data-active-filter-list
                 aria-labelledby="active-filters-label"
               >
@@ -591,215 +269,100 @@ export default function HomeRoute() {
                   <li key={`${item.type}-${item.value}`}>
                     <button
                       type="button"
-                      className="active-filter-chip"
+                      className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-label leading-[1.3] font-medium text-text transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:border-line-strong hover:bg-ghost-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       aria-label={`Remove filter: ${item.label}`}
                       onClick={() => removeActiveFilter(item)}
                     >
-                      <span>{item.label}</span>
-                      <span aria-hidden="true">×</span>
+                      <span className="truncate">{item.label}</span>
+                      <X
+                        className="size-4 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
-
-          <div
-            className={`project-grid${view.gridExpanded ? " is-expanded" : ""}${view.filtering ? " is-filtering" : ""}`}
-            id="project-grid"
-            data-project-grid
-          >
-            {homeData.projects.map((project, index) => (
-              <ProjectCard
-                key={project.folder}
-                project={project}
-                isExtra={index >= homeData.featuredCount}
-                hidden={view.filtering && !view.visible[index]}
-                thumbnailUrl={withBase(project.thumbnail)}
-                demoUrl={projectDemoUrl(project.folder)}
-              />
-            ))}
-          </div>
-
-          <div
-            className="empty-state"
-            data-empty-state
-            hidden={!view.showEmptyState}
-          >
-            <SearchIcon className="icon empty-state-icon" />
-            <h3>No projects found</h3>
-            <p>
-              No projects match your current search and filters. Try a
-              different keyword or clear the filters to see every project.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary empty-state-action"
-              data-clear-filters
-              onClick={clearFilters}
-            >
-              Clear filters
-            </button>
-          </div>
-
-          <div className="view-all-wrap">
-            {view.showViewAll ? (
               <button
                 type="button"
-                className="btn view-all"
-                data-view-all
-                aria-expanded={view.viewAllExpanded}
-                aria-controls="project-grid"
-                onClick={toggleViewAll}
+                className="inline-flex min-h-11 items-center rounded-control px-2 text-label leading-[1.3] font-medium text-text-secondary transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                onClick={clearFilters}
               >
-                <span className="view-all-text view-all-more">
-                  View All Projects
-                </span>
-                <span className="view-all-text view-all-less">Show Less</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
+                Clear all
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
-      </section>
 
-      <section
-        className="section contribute-section"
-        id="contribute"
-        aria-labelledby="contribute-heading"
-      >
-        <div className="container">
-          <div className="contribute-banner">
-            <div className="banner-plant">
-              <img
-                src={withBase("assets/images/plant.png")}
-                alt=""
-                width="150"
-                height="180"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
+        <div
+          className={cx(
+            "grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3",
+            view.gridExpanded && "is-expanded",
+            view.filtering && "is-filtering",
+          )}
+          id="project-grid"
+          data-project-grid
+        >
+          {homeData.projects.map((project, index) => (
+            <ProjectCard
+              key={project.folder}
+              project={project}
+              isExtra={index >= homeData.featuredCount}
+              hidden={view.filtering && !view.visible[index]}
+              thumbnailUrl={withBase(project.thumbnail)}
+              demoUrl={projectDemoUrl(project.folder)}
+            />
+          ))}
+        </div>
+
+        <div
+          className="mt-6 flex flex-col items-center rounded-card border border-line bg-surface px-6 py-12 text-center"
+          data-empty-state
+          hidden={!view.showEmptyState}
+        >
+          <SearchX
+            className="size-6 text-text-muted"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <h3 className="mt-4 font-sans text-subsection leading-[1.3] font-semibold tracking-[-0.01em] text-text">
+            No projects match these filters
+          </h3>
+          <p className="mt-2 max-w-[46ch] text-body-sm leading-[1.55] text-text-secondary">
+            Try a different keyword, or clear the filters to see every project.
+          </p>
+          <Button className="mt-5" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
+
+        {view.showViewAll ? (
+          <div className="mt-6 hidden justify-center [html.js_&]:flex">
+            <button
+              type="button"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-secondary-border bg-secondary-bg px-5 py-2.5 text-button leading-[1.2] font-medium text-secondary-fg transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              data-view-all
+              aria-expanded={view.viewAllExpanded}
+              aria-controls="project-grid"
+              onClick={toggleViewAll}
+            >
+              <span>
+                {view.viewAllExpanded ? "Show less" : "View all projects"}
+              </span>
+              <ArrowDown
+                className={cx(
+                  "size-4 shrink-0 transition-transform duration-[120ms] ease-[cubic-bezier(.2,0,0,1)]",
+                  view.viewAllExpanded && "rotate-180",
+                )}
+                strokeWidth={1.75}
+                aria-hidden="true"
               />
-            </div>
-            <div className="banner-copy">
-              <h2 id="contribute-heading">Ready to Contribute?</h2>
-              <p>
-                Choose a level that fits you, build or improve a project, and
-                open a pull request. Every contribution counts.
-              </p>
-            </div>
-            <div className="banner-cta banner-actions">
-              <a
-                className="btn btn-primary"
-                href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Start Contributing</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
-              </a>
-              <Link className="btn btn-secondary" to="/leaderboard">
-                <span>View Leaderboard</span>
-              </Link>
-            </div>
+            </button>
           </div>
-
-          <div className="contribute-levels">
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-1"
-            >
-              <span className="contribute-level-badge">Level 1</span>
-              <h3 id="contribute-level-1">Quick Fixes</h3>
-              <p>Small, useful changes that need little context.</p>
-              <ul className="contribute-level-list">
-                <li>Fix typos and broken links</li>
-                <li>Add missing alt text or ARIA attributes</li>
-                <li>Improve documentation or screenshots</li>
-              </ul>
-            </article>
-
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-2"
-            >
-              <span className="contribute-level-badge">Level 2</span>
-              <h3 id="contribute-level-2">Improvements</h3>
-              <p>Work inside an existing project and make it better.</p>
-              <ul className="contribute-level-list">
-                <li>Fix bugs and edge cases</li>
-                <li>Improve responsive layouts</li>
-                <li>Optimize code or add small features</li>
-              </ul>
-            </article>
-
-            <article
-              className="contribute-level"
-              aria-labelledby="contribute-level-3"
-            >
-              <span className="contribute-level-badge">Level 3</span>
-              <h3 id="contribute-level-3">New Project</h3>
-              <p>Build a brand-new vanilla JS project for the hub.</p>
-              <ul className="contribute-level-list">
-                <li>Add one lowercase kebab-case folder</li>
-                <li>
-                  Include <code>index.html</code>, <code>README.md</code>, and{" "}
-                  <code>project.json</code>
-                </li>
-                <li>Keep it to one project per pull request</li>
-              </ul>
-            </article>
-          </div>
-
-          <div className="contribute-flow">
-            <h3 className="contribute-flow-title" id="contribute-flow-heading">
-              Three steps to your first pull request
-            </h3>
-            <ol
-              className="contribute-steps"
-              aria-labelledby="contribute-flow-heading"
-            >
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  1
-                </span>
-                <div>
-                  <strong>Find an issue</strong>
-                  <span>
-                    Look for <code>good first issue</code> or{" "}
-                    <code>help wanted</code> labels, then comment to claim it.
-                    Claims expire after 7 days without a PR.
-                  </span>
-                </div>
-              </li>
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  2
-                </span>
-                <div>
-                  <strong>Make your change</strong>
-                  <span>
-                    Fork the repository, create a descriptive branch, and keep
-                    your change focused on one issue or project.
-                  </span>
-                </div>
-              </li>
-              <li className="contribute-step">
-                <span className="contribute-step-num" aria-hidden="true">
-                  3
-                </span>
-                <div>
-                  <strong>Validate and open a PR</strong>
-                  <span>
-                    Run <code>node scripts/validate.js</code> locally, then open
-                    a pull request with a clear summary.
-                  </span>
-                </div>
-              </li>
-            </ol>
-          </div>
-        </div>
+        ) : null}
       </section>
+
+      <ContributionSection />
     </main>
   );
 }

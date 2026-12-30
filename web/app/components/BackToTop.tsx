@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
+import { cx } from "../lib/cx";
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -33,46 +35,29 @@ export function BackToTop() {
     const reduceMotion =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-    if ("scrollBehavior" in document.documentElement.style) {
-      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    } else {
-      window.scrollTo(0, 0);
-    }
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 
     const topLink =
-      document.querySelector<HTMLElement>(".brand") ??
+      document.querySelector<HTMLElement>("[data-brand]") ??
       document.querySelector<HTMLElement>(".skip-link");
-    if (topLink) {
-      try {
-        topLink.focus({ preventScroll: true });
-      } catch {
-        topLink.focus();
-      }
-    }
+    topLink?.focus({ preventScroll: true });
   };
 
   return (
     <button
       type="button"
-      className={`back-to-top${visible ? " is-visible" : ""}`}
       data-back-to-top
       aria-label="Back to top"
       title="Back to top"
       onClick={handleClick}
+      className={cx(
+        "fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 inline-flex size-11 items-center justify-center rounded-control border border-line bg-surface-raised text-text shadow-popover transition-[opacity,transform] duration-[180ms] ease-[cubic-bezier(.2,0,0,1)] hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-reduce:translate-y-0 motion-reduce:transition-none md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom))]",
+        visible
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none invisible translate-y-2 opacity-0",
+      )}
     >
-      <svg
-        className="icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 19V5" />
-        <path d="m5 12 7-7 7 7" />
-      </svg>
+      <ArrowUp className="size-5" strokeWidth={1.75} aria-hidden="true" />
     </button>
   );
 }

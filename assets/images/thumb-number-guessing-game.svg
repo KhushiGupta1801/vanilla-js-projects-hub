@@ -1,18 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img">
-  <rect width="240" height="280" fill="#e7eedb"/>
-  <circle cx="196" cy="48" r="42" fill="#d9e5c6"/>
-  <circle cx="34" cy="242" r="30" fill="#dce8cb"/>
-  <text x="120" y="100" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="42" font-weight="800" fill="#668b63">?</text>
-  <rect x="46" y="112" width="148" height="64" rx="32" fill="#315b3d"/>
-  <circle cx="60" cy="176" r="26" fill="#315b3d"/>
-  <circle cx="180" cy="176" r="26" fill="#315b3d"/>
-  <rect x="70" y="134" width="40" height="14" rx="7" fill="#e3ebd5"/>
-  <rect x="83" y="121" width="14" height="40" rx="7" fill="#e3ebd5"/>
-  <circle cx="158" cy="134" r="9" fill="#b5d957"/>
-  <circle cx="176" cy="152" r="9" fill="#fffdf4"/>
-  <circle cx="140" cy="152" r="9" fill="#8baf78"/>
-  <g fill="#668b63">
-    <rect x="104" y="150" width="10" height="8" rx="4"/>
-    <rect x="118" y="150" width="10" height="8" rx="4"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="t">
+  <title id="t">Number guessing illustration</title>
+  <rect width="400" height="300" fill="#1B1B1F"/>
+  <rect x="48" y="80" width="126" height="140" rx="20" fill="#F7F7F5"/>
+  <text x="111" y="182" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="96" font-weight="500" fill="#F26B5B">?</text>
+  <path d="M246 92l32 48h-64z" fill="#C7DD73"/>
+  <path d="M246 208l32-48h-64z" fill="#F26B5B"/>
+  <path d="M214 250a76 76 0 0 1 152 0" fill="none" stroke="#C7DD73" stroke-width="10" stroke-linecap="round"/>
+  <line x1="290" y1="250" x2="322" y2="204" stroke="#F7F7F5" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="290" cy="250" r="10" fill="#F7F7F5"/>
 </svg>
