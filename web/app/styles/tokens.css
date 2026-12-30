@@ -43,6 +43,10 @@
   --accent-soft: rgb(79 70 229 / 0.08);
   --selection: rgb(79 70 229 / 0.18);
 
+  /* Brand mark */
+  --logo-tile: #0a0a0a;
+  --logo-ink: #ffffff;
+
   /* Status */
   --success: #15803d;
   --success-soft: rgb(21 128 61 / 0.08);
@@ -100,6 +104,10 @@
   --accent-soft: rgb(129 140 248 / 0.14);
   --selection: rgb(129 140 248 / 0.28);
 
+  /* Brand mark */
+  --logo-tile: #fafafa;
+  --logo-ink: #0a0a0a;
+
   --success: #4ade80;
   --success-soft: rgb(74 222 128 / 0.12);
   --danger: #f87171;
@@ -145,6 +153,10 @@
     --focus-ring: #818cf8;
     --accent-soft: rgb(129 140 248 / 0.14);
     --selection: rgb(129 140 248 / 0.28);
+
+    /* Brand mark */
+    --logo-tile: #fafafa;
+    --logo-ink: #0a0a0a;
 
     --success: #4ade80;
     --success-soft: rgb(74 222 128 / 0.12);

@@ -1,8 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0B0B0C"/>
-  <g transform="translate(16 16)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M13 8H8v16h5"/>
-    <path d="M19 8h5v16h-5"/>
-  </g>
-  <rect transform="translate(16 16)" x="13" y="13" width="6" height="6" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Vanilla JS Projects Hub">
+  <style>
+    .tile { fill: #0A0A0A; }
+    .drip { fill: #FFFFFF; }
+    .rim { fill: none; stroke: #0A0A0A; stroke-width: 5; }
+    .ink { fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #FAFAFA; }
+      .drip { fill: #0A0A0A; }
+      .ink { stroke: #0A0A0A; }
+      .rim { stroke: #FAFAFA; }
+    }
+  </style>
+  <rect class="tile" width="96" height="96" rx="20"/>
+  <path class="drip" d="M0 20Q0 0 20 0H76Q96 0 96 20V30q0 8-8 8t-8-6q-8 0-8 8v4q0 8-8 8t-8-8v-4q0-8-8-8q-6 10-14 6t-10-6q-6 8-14 4t-8-8z"/>
+  <rect class="rim" x="2.5" y="2.5" width="91" height="91" rx="17.5"/>
+  <path class="ink" d="M48 60v17q0 10-14 6M80 62q-15-6-15 5q0 5 7 6q9 1 8 7q-1 9-16 3"/>
 </svg>
