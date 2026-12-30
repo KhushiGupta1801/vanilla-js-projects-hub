@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple currency converter using exchange rates from a public API.">
+
+  <title>Currency Converter</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="JS/script.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <h1>Currency Converter</h1>
+    <p>Convert currencies with up-to-date exchange rates.</p>
+
+    <section class="converter">
+      <label for="amount">Amount</label>
+
+      <input
+        type="number"
+        id="amount"
+        value="1"
+        min="0"
+        step="any"
+        placeholder="Enter amount"
+        aria-describedby="amount-help"
+      >
+
+      <small id="amount-help" class="sr-only">
+        Enter a positive numeric amount.
+      </small>
+
+      <div class="currency-fields">
+        <div>
+          <label for="from-currency">From</label>
+          <select
+            id="from-currency"
+            aria-label="Currency to convert from"
+          ></select>
+        </div>
+
+        <div>
+          <label for="to-currency">To</label>
+          <select
+            id="to-currency"
+            aria-label="Currency to convert to"
+          ></select>
+        </div>
+      </div>
+
+      <button
+        id="convert-btn"
+        type="button"
+        aria-label="Convert currencies"
+      >
+        Convert
+      </button>
+
+      <div id="loader" class="loader" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        Converting...
+      </div>
+
+      <p id="result" aria-live="polite">
+        Your converted amount will appear here.
+      </p>
+
+      <p id="error-message" role="alert"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Currency Converter",
+  "description": "Convert between world currencies using exchange rates from a free public API.",
+  "author": "vaibhav-162006",
+  "difficulty": "beginner",
+  "tags": [
+    "currency",
+    "api",
+    "async-await",
+    "fetch",
+    "javascript"
+  ],
+  "requiresApiKey": false,
+  "contributors": []
+}
