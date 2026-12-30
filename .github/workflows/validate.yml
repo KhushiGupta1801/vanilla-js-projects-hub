@@ -17,7 +17,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Verify PR Scope
         env:
@@ -29,17 +31,17 @@ jobs:
           echo "$CHANGED_FILES"
 
           if [ "$PR_AUTHOR" != "Sarfarosh-0" ]; then
-            # Check if non-maintainers touched workflow or system files
-            PROTECTED_FILES=$(echo "$CHANGED_FILES" | grep -E '^(\.github/workflows/|scripts/|cdn-whitelist\.json)' || true)
+            # Check if non-maintainers touched workflow, automation, or website files
+            PROTECTED_FILES=$(echo "$CHANGED_FILES" | grep -E '^(\.github/workflows/|scripts/|web/|cdn-whitelist\.json)' || true)
             if [ -n "$PROTECTED_FILES" ]; then
-              echo "::error::Modifications to workflow or automation files are restricted to maintainers."
+              echo "::error::Modifications to workflow, automation, or website files are restricted to maintainers."
               echo "$PROTECTED_FILES"
               exit 1
             fi
 
-            # Extract top-level project folders changed
-            # Root landing page files are shared site code, not a project folder
-            PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|PROJECT_IDEAS\.md|index\.html|sitemap\.xml|style\.css|leaderboard\.(html|css)|project\.json|assets/)' | cut -d/ -f1 | sort -u || true)
+            # Extract top-level project folders changed.
+            # Shared docs, generated files, and the web app are not project folders.
+            PROJECT_FOLDERS=$(echo "$CHANGED_FILES" | grep -v -E '^(README\.md|\.github/|docs/|LICENSE|CONTRIBUTING\.md|CODE_OF_CONDUCT\.md|PROJECT_IDEAS\.md|NEW-ISSUES\.md|first-contribution\.md|\.gitignore|sitemap\.xml|robots\.txt|web/|assets/)' | cut -d/ -f1 | sort -u || true)
             FOLDER_COUNT=$(echo "$PROJECT_FOLDERS" | grep -v '^$' | wc -l)
 
             if [ "$FOLDER_COUNT" -gt 1 ]; then
@@ -52,4 +54,24 @@ jobs:
         run: node scripts/validate.js
 
       - name: Verify generated files are up to date
-        run: node scripts/build-index.js --check
+        run: node scripts/build-index.mts --check
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Lint web app
+        working-directory: web
+        run: npm run lint
+
+      - name: Typecheck web app
+        working-directory: web
+        run: npm run typecheck
+
+      - name: Test web app
+        working-directory: web
+        run: npm test
+
+      - name: Build web app
+        working-directory: web
+        run: npm run build

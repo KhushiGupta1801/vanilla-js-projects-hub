@@ -24,9 +24,9 @@ We encourage contributors of all skill levels to participate:
   - `index.html` (main entry point)
   - `README.md` (project documentation with "What I learned")
   - `project.json` (metadata for directory & index generation)
-- **Single project per PR**: All changes in your pull request must be contained within that single project folder.
+- **Single project per PR**: All changes in your pull request must be contained within that single project folder. The hub website in `web/`, automation in `scripts/` and `.github/workflows/`, and generated files are maintainer-managed.
 - **Relative paths only**: Always reference local assets relatively (`style.css` or `./style.css`, **never** `/style.css`).
-- **Generated files**: The project table in `README.md` and the root `index.html` landing page are generated from project metadata. After changing a `project.json`, run `node scripts/build-index.js` and commit the regenerated files. Do not hand-edit `index.html`; its source template lives in `scripts/templates/` (maintainers only).
+- **Generated files**: The project table in `README.md` and `sitemap.xml` are generated from project metadata. After changing a `project.json`, run `node scripts/build-index.mts` (Node.js 24+) and commit the regenerated `README.md` and `sitemap.xml`. The hub website in `web/` reads project metadata during its build, but adding or updating a project does not require you to install or build the website.
 
 ### 2. Technology Constraints
 - **Pure Vanilla**: HTML5, CSS3, vanilla JavaScript (ES6+), and standard browser APIs only.
@@ -84,7 +84,7 @@ Every project requires a `project.json` file in its folder root:
 
 ## 🏆 Leaderboard: How Ranking Works
 
-Building new projects is how you climb the [leaderboard](./leaderboard.html). Only contributors with at least one authored project in the selected range are listed. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
+Building new projects is how you climb the [leaderboard](https://sarfarosh-0.github.io/vanilla-js-projects-hub/leaderboard/). Only contributors with at least one authored project in the selected range are listed. Rows are ordered by **projects** (descending), then **lines of code** (descending), then **commits** (descending), then **GitHub username A–Z** (case-insensitive).
 
 - **Projects:** Every top-level folder with a valid `project.json` counts once for its `author` only. Usernames are compared case-insensitively, and `contributors` is ignored. A project's date is when its `project.json` was first committed; renamed folders keep their original date.
 - **Lines of code:** Surviving, non-blank lines from `git blame` in tracked `.js`, `.html`, and `.css` files inside project folders. `*.min.js`, `*.min.css`, and anything under `vendor/` or `lib/` are excluded.

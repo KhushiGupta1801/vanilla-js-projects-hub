@@ -32,20 +32,43 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      - name: Regenerate landing page
-        run: node scripts/build-index.js
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Typecheck web app
+        working-directory: web
+        run: npm run typecheck
+
+      - name: Build web app
+        working-directory: web
+        run: npm run build
+
+      - name: Regenerate project index
+        run: node scripts/build-index.mts
 
       - name: Assemble site
         run: |
+          set -euo pipefail
           mkdir -p _site
-          rsync -a \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='_site' \
-            --exclude='scripts' \
-            ./ _site/
+          cp -R web/build/client/vanilla-js-projects-hub/. _site/
+          cp -R web/build/client/assets _site/assets
+          cp web/build/client/index.html _site/404.html
+          cp robots.txt sitemap.xml _site/
+          test -f _site/index.html
+          test -f _site/leaderboard/index.html
+          test -f _site/how-it-works/index.html
+          test -f _site/404.html
+          for dir in */; do
+            folder="${dir%/}"
+            if [ -f "$folder/project.json" ]; then
+              cp -R "$folder" "_site/$folder"
+            fi
+          done
 
       - name: Build leaderboard data
         run: node scripts/build-leaderboard.js --out _site/leaderboard.json

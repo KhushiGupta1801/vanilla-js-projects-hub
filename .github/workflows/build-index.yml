@@ -18,19 +18,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
-      - name: Regenerate project index and landing page
-        run: node scripts/build-index.js
+      - name: Regenerate project index and sitemap
+        run: node scripts/build-index.mts
 
       - name: Commit and push generated files if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain README.md index.html sitemap.xml)" ]; then
-            git add README.md index.html sitemap.xml
+          if [ -n "$(git status --porcelain README.md sitemap.xml)" ]; then
+            git add README.md sitemap.xml
             git commit -m "docs: regenerate project index [skip ci]"
             git push
           else
-            echo "README.md and index.html are up to date."
+            echo "README.md and sitemap.xml are up to date."
           fi
