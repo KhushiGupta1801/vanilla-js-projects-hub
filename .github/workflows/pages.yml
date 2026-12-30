@@ -57,12 +57,20 @@ jobs:
           mkdir -p _site
           cp -R web/build/client/vanilla-js-projects-hub/. _site/
           cp -R web/build/client/assets _site/assets
+          cp -R web/build/client/icons _site/icons
+          cp web/build/client/favicon.svg web/build/client/favicon.ico web/build/client/apple-touch-icon.png web/build/client/site.webmanifest _site/
           node web/scripts/build-404.mts web/build/client/index.html _site/404.html
           cp robots.txt sitemap.xml _site/
           test -f _site/index.html
           test -f _site/leaderboard/index.html
           test -f _site/how-it-works/index.html
           test -f _site/404.html
+          test -f _site/favicon.svg
+          test -f _site/favicon.ico
+          test -f _site/apple-touch-icon.png
+          test -f _site/site.webmanifest
+          test -f _site/icons/icon-192.png
+          test -f _site/icons/icon-512.png
           for dir in */; do
             folder="${dir%/}"
             if [ -f "$folder/project.json" ]; then
