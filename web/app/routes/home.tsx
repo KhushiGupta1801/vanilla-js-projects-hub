@@ -1,24 +1,18 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type SyntheticEvent,
-} from "react";
+import { useMemo, useRef, useState } from "react";
 import type { MetaDescriptor } from "react-router";
+import { ArrowDown, SearchX, X } from "lucide-react";
 import homeData from "virtual:projects-data";
 import { ContributionSection } from "../components/home/ContributionSection";
 import { Hero } from "../components/home/Hero";
 import { StatsStrip } from "../components/home/StatsStrip";
 import { ProjectCard, projectDemoUrl } from "../components/ProjectCard";
-import {
-  ArrowRightIcon,
-  ChevronDownIcon,
-  CloseIcon,
-  SearchIcon,
-} from "../components/Icons";
+import { Button } from "../components/ui/Button";
+import { FilterChip } from "../components/ui/FilterChip";
+import { SearchField } from "../components/ui/SearchField";
+import { SelectMenu } from "../components/ui/SelectMenu";
 import { SITE_URL, withBase } from "../lib/base";
-import { MAX_TAG_CHIPS } from "../../../scripts/lib/projectMeta.mts";
+import { cx } from "../lib/cx";
+import { buildCuratedTopicOptions } from "../lib/curatedTopics";
 import {
   INITIAL_FILTER_STATE,
   computeHomeView,
@@ -60,13 +54,28 @@ export function meta(): MetaDescriptor[] {
   ];
 }
 
+const DIFFICULTY_ALL_LABEL = "All levels";
+
 export default function HomeRoute() {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
   const [queryInput, setQueryInput] = useState("");
-  const [moreOpen, setMoreOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const moreRef = useRef<HTMLDetailsElement>(null);
-  const summaryRef = useRef<HTMLElement>(null);
+
+  const topicOptions = useMemo(
+    () => buildCuratedTopicOptions(homeData.projects),
+    [],
+  );
+  const difficultyOptions = useMemo(
+    () => [
+      {
+        value: "",
+        label: DIFFICULTY_ALL_LABEL,
+        count: homeData.projects.length,
+      },
+      ...homeData.difficulties,
+    ],
+    [],
+  );
 
   const view = useMemo(
     () => computeHomeView(homeData.projects, filters, homeData.featuredCount),
@@ -75,40 +84,9 @@ export default function HomeRoute() {
   const activeFilters = getActiveFilters(
     filters,
     homeData.difficulties,
-    homeData.tags,
+    topicOptions,
     queryInput,
   );
-
-  const primaryTags = homeData.tags.slice(0, MAX_TAG_CHIPS);
-  const overflowTags = homeData.tags.slice(MAX_TAG_CHIPS);
-  const activeTag = homeData.tags.find((tag) => tag.value === filters.tag);
-  const activeOverflowTag = overflowTags.some(
-    (tag) => tag.value === filters.tag,
-  );
-  const moreLabel = activeOverflowTag && activeTag ? activeTag.label : "More";
-
-  useEffect(() => {
-    const handleDocumentClick = (event: MouseEvent) => {
-      if (!moreRef.current?.open) return;
-      const target = event.target as Node | null;
-      if (target && moreRef.current.contains(target)) return;
-      setMoreOpen(false);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && moreRef.current?.open) {
-        setMoreOpen(false);
-        summaryRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("click", handleDocumentClick);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("click", handleDocumentClick);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   const focusNextFrame = (callback: () => void) => {
     window.requestAnimationFrame(callback);
@@ -127,6 +105,10 @@ export default function HomeRoute() {
     focusNextFrame(() => {
       if (item.type === "query") {
         searchInputRef.current?.focus();
+        return;
+      }
+      if (item.type === "difficulty") {
+        document.getElementById("difficulty-filter")?.focus();
         return;
       }
       const target = document.querySelector<HTMLElement>(
@@ -148,7 +130,6 @@ export default function HomeRoute() {
       expanded: true,
     });
     setQueryInput("");
-    setMoreOpen(false);
     focusNextFrame(() => searchInputRef.current?.focus());
   };
 
@@ -158,6 +139,12 @@ export default function HomeRoute() {
       ...current,
       query: value.trim().toLowerCase(),
     }));
+  };
+
+  const clearSearch = () => {
+    setQueryInput("");
+    setFilters((current) => ({ ...current, query: "" }));
+    focusNextFrame(() => searchInputRef.current?.focus());
   };
 
   const toggleViewAll = () => {
@@ -171,248 +158,110 @@ export default function HomeRoute() {
     }
   };
 
-  const handleMoreToggle = (event: SyntheticEvent<HTMLDetailsElement>) => {
-    setMoreOpen(event.currentTarget.open);
-  };
-
   return (
     <main id="main">
       <Hero count={homeData.projects.length} projects={homeData.projects} />
       <StatsStrip projectCount={homeData.projects.length} />
 
       <section
-        className="section projects-section"
         id="projects"
         aria-labelledby="projects-heading"
+        className="mx-auto mt-[clamp(48px,2rem+4vw,96px)] w-[calc(100%-2*clamp(16px,0.5rem+2vw,32px))] max-w-[1200px]"
       >
-        <div className="container">
-          <div className="section-head">
-            <div className="section-head-copy">
-              <div className="section-title-row">
-                <img
-                  className="title-leaf"
-                  src={withBase("assets/icons/logo.png")}
-                  alt=""
-                  width="28"
-                  height="28"
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                />
-                <h2 id="projects-heading">Explore Our Projects</h2>
-              </div>
-              <p className="section-sub">
-                A collection of beginner-friendly and advanced JavaScript
-                projects.
-              </p>
-            </div>
-            <p className="head-note">
-              <img
-                className="curved-arrow"
-                src={withBase("assets/images/curved-arrow.svg")}
-                alt=""
-                width="56"
-                height="28"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
-              <span>Open to contributions</span>
-            </p>
+        <div className="max-w-[640px]">
+          <p className="font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase">
+            Explore
+          </p>
+          <h2
+            id="projects-heading"
+            className="mt-2 font-sans text-section-title leading-[1.15] font-semibold tracking-[-0.02em] text-text"
+          >
+            Explore projects
+          </h2>
+          <p className="mt-3 text-body leading-[1.6] text-text-secondary">
+            A collection of beginner-friendly and advanced JavaScript projects.
+          </p>
+        </div>
+
+        <div className="mt-6 hidden rounded-card border border-line bg-surface p-4 [html.js_&]:block md:p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <SearchField
+              id="project-search"
+              label="Search projects"
+              placeholder="Search by name, description or tag..."
+              value={queryInput}
+              onChange={handleSearchChange}
+              onClear={clearSearch}
+              inputRef={searchInputRef}
+              describedBy="filter-status"
+              controls="project-grid"
+            />
+            <SelectMenu
+              label="Difficulty"
+              options={difficultyOptions}
+              value={filters.difficulty}
+              onChange={(value) =>
+                setFilters((current) => ({ ...current, difficulty: value }))
+              }
+              triggerId="difficulty-filter"
+              className="w-full md:w-60 md:shrink-0"
+            />
           </div>
 
-          <div className="filters">
-            <div className="filter-toolbar">
-              <div
-                className="search"
-                role="search"
-                aria-label="Search projects"
-              >
-                <SearchIcon className="icon search-icon" />
-                <label className="sr-only" htmlFor="project-search">
-                  Search projects
-                </label>
-                <input
-                  id="project-search"
-                  type="search"
-                  name="q"
-                  placeholder="Search by name or tag..."
-                  aria-controls="project-grid"
-                  aria-describedby="filter-status"
-                  value={queryInput}
-                  ref={searchInputRef}
-                  onChange={(event) => handleSearchChange(event.target.value)}
-                />
-                <button
-                  type="button"
-                  className="search-clear"
-                  data-search-clear
-                  hidden={queryInput.length === 0}
-                  aria-label="Clear search"
-                  title="Clear search"
-                  onClick={() => {
-                    setQueryInput("");
-                    setFilters((current) => ({ ...current, query: "" }));
-                    focusNextFrame(() => searchInputRef.current?.focus());
-                  }}
-                >
-                  <CloseIcon className="icon icon-xs" />
-                </button>
-              </div>
-              <button
-                type="button"
-                className={`clear-filters${view.filtering ? " is-visible" : ""}`}
-                data-clear-filters
-                onClick={clearFilters}
-              >
-                <CloseIcon className="icon icon-sm" />
-                <span>Clear filters</span>
-              </button>
-            </div>
-
-            <div className="filter-groups">
-              <div
-                className="filter-group"
-                role="group"
-                aria-label="Filter by difficulty"
-              >
-                <span className="filter-label" aria-hidden="true">
-                  Difficulty
-                </span>
-                <button
-                  type="button"
-                  className={`chip${filters.difficulty === "" ? " is-active" : ""}`}
-                  data-filter="difficulty"
-                  data-value=""
-                  aria-pressed={filters.difficulty === ""}
+          <div
+            className="mt-4 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by topic"
+          >
+            <span
+              className="mr-1 font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase"
+              aria-hidden="true"
+            >
+              Topic
+            </span>
+            {topicOptions.map((option) => {
+              const active = filters.tag === option.value;
+              return (
+                <FilterChip
+                  key={option.value}
+                  selected={active}
+                  count={option.count}
+                  data-filter="tag"
+                  data-value={option.value}
                   onClick={() =>
-                    setFilters((current) => ({ ...current, difficulty: "" }))
+                    setFilters((current) => ({
+                      ...current,
+                      tag: current.tag === option.value ? "" : option.value,
+                    }))
                   }
                 >
-                  All{" "}
-                  <span className="chip-count">{homeData.projects.length}</span>
-                </button>
-                {homeData.difficulties.map((option) => {
-                  const active = filters.difficulty === option.value;
-                  return (
-                    <button
-                      type="button"
-                      className={`chip${active ? " is-active" : ""}`}
-                      data-filter="difficulty"
-                      data-value={option.value}
-                      aria-pressed={active}
-                      key={option.value}
-                      onClick={() =>
-                        setFilters((current) => ({
-                          ...current,
-                          difficulty: option.value,
-                        }))
-                      }
-                    >
-                      {option.label}{" "}
-                      <span className="chip-count">{option.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span className="filter-separator" aria-hidden="true"></span>
-
-              <div
-                className="filter-group"
-                role="group"
-                aria-label="Filter by technology"
-              >
-                <span className="filter-label" aria-hidden="true">
-                  Technology
-                </span>
-                {primaryTags.map((option) => {
-                  const active = filters.tag === option.value;
-                  return (
-                    <button
-                      type="button"
-                      className={`chip${active ? " is-active" : ""}`}
-                      data-filter="tag"
-                      data-value={option.value}
-                      aria-pressed={active}
-                      key={option.value}
-                      onClick={() => {
-                        setFilters((current) => ({
-                          ...current,
-                          tag: current.tag === option.value ? "" : option.value,
-                        }));
-                        setMoreOpen(false);
-                      }}
-                    >
-                      {option.label}{" "}
-                      <span className="chip-count">{option.count}</span>
-                    </button>
-                  );
-                })}
-                {overflowTags.length > 0 ? (
-                  <details
-                    className={`more-filter${activeOverflowTag ? " has-active" : ""}`}
-                    open={moreOpen}
-                    ref={moreRef}
-                    onToggle={handleMoreToggle}
-                  >
-                    <summary className="chip chip-summary" ref={summaryRef}>
-                      <span data-more-label>{moreLabel}</span>
-                      <ChevronDownIcon className="icon icon-sm chevron" />
-                    </summary>
-                    <div className="more-menu">
-                      {overflowTags.map((option) => {
-                        const active = filters.tag === option.value;
-                        return (
-                          <button
-                            type="button"
-                            className="more-item"
-                            data-filter="tag"
-                            data-value={option.value}
-                            aria-pressed={active}
-                            key={option.value}
-                            onClick={() => {
-                              setFilters((current) => ({
-                                ...current,
-                                tag:
-                                  current.tag === option.value
-                                    ? ""
-                                    : option.value,
-                              }));
-                              setMoreOpen(false);
-                            }}
-                          >
-                            {option.label}{" "}
-                            <span className="chip-count">{option.count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </details>
-                ) : null}
-              </div>
-            </div>
+                  {option.label}
+                </FilterChip>
+              );
+            })}
           </div>
+        </div>
 
-          <div className="results-bar">
-            <p
-              className="filter-status"
-              id="filter-status"
-              role="status"
-              aria-live="polite"
-            >
-              {view.statusText}
-            </p>
-            <div
-              className="active-filters"
-              data-active-filters
-              hidden={activeFilters.length === 0}
-            >
-              <span className="active-filters-label" id="active-filters-label">
-                Active filters
+        <div className="mt-4 mb-4 hidden flex-col gap-3 [html.js_&]:flex sm:flex-row sm:items-center sm:justify-between">
+          <p
+            className="text-body-sm leading-[1.55] text-text-secondary"
+            id="filter-status"
+            role="status"
+            aria-live="polite"
+          >
+            {view.statusText}
+          </p>
+
+          {activeFilters.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="font-mono text-eyebrow leading-[1.3] font-medium tracking-[0.08em] text-text-muted uppercase"
+                id="active-filters-label"
+              >
+                Active
               </span>
               <ul
-                className="active-filter-list"
+                className="flex flex-wrap items-center gap-2"
                 data-active-filter-list
                 aria-labelledby="active-filters-label"
               >
@@ -420,76 +269,97 @@ export default function HomeRoute() {
                   <li key={`${item.type}-${item.value}`}>
                     <button
                       type="button"
-                      className="active-filter-chip"
+                      className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-label leading-[1.3] font-medium text-text transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:border-line-strong hover:bg-ghost-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       aria-label={`Remove filter: ${item.label}`}
                       onClick={() => removeActiveFilter(item)}
                     >
-                      <span>{item.label}</span>
-                      <span aria-hidden="true">×</span>
+                      <span className="truncate">{item.label}</span>
+                      <X
+                        className="size-4 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
-
-          <div
-            className={`project-grid grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3${view.gridExpanded ? " is-expanded" : ""}${view.filtering ? " is-filtering" : ""}`}
-            id="project-grid"
-            data-project-grid
-          >
-            {homeData.projects.map((project, index) => (
-              <ProjectCard
-                key={project.folder}
-                project={project}
-                isExtra={index >= homeData.featuredCount}
-                hidden={view.filtering && !view.visible[index]}
-                thumbnailUrl={withBase(project.thumbnail)}
-                demoUrl={projectDemoUrl(project.folder)}
-              />
-            ))}
-          </div>
-
-          <div
-            className="empty-state"
-            data-empty-state
-            hidden={!view.showEmptyState}
-          >
-            <SearchIcon className="icon empty-state-icon" />
-            <h3>No projects found</h3>
-            <p>
-              No projects match your current search and filters. Try a different
-              keyword or clear the filters to see every project.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary empty-state-action"
-              data-clear-filters
-              onClick={clearFilters}
-            >
-              Clear filters
-            </button>
-          </div>
-
-          <div className="view-all-wrap">
-            {view.showViewAll ? (
               <button
                 type="button"
-                className="btn view-all"
-                data-view-all
-                aria-expanded={view.viewAllExpanded}
-                aria-controls="project-grid"
-                onClick={toggleViewAll}
+                className="inline-flex min-h-11 items-center rounded-control px-2 text-label leading-[1.3] font-medium text-text-secondary transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                onClick={clearFilters}
               >
-                <span className="view-all-text view-all-more">
-                  View All Projects
-                </span>
-                <span className="view-all-text view-all-less">Show Less</span>
-                <ArrowRightIcon className="icon icon-sm arrow-icon" />
+                Clear all
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
+
+        <div
+          className={cx(
+            "grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3",
+            view.gridExpanded && "is-expanded",
+            view.filtering && "is-filtering",
+          )}
+          id="project-grid"
+          data-project-grid
+        >
+          {homeData.projects.map((project, index) => (
+            <ProjectCard
+              key={project.folder}
+              project={project}
+              isExtra={index >= homeData.featuredCount}
+              hidden={view.filtering && !view.visible[index]}
+              thumbnailUrl={withBase(project.thumbnail)}
+              demoUrl={projectDemoUrl(project.folder)}
+            />
+          ))}
+        </div>
+
+        <div
+          className="mt-6 flex flex-col items-center rounded-card border border-line bg-surface px-6 py-12 text-center"
+          data-empty-state
+          hidden={!view.showEmptyState}
+        >
+          <SearchX
+            className="size-6 text-text-muted"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <h3 className="mt-4 font-sans text-subsection leading-[1.3] font-semibold tracking-[-0.01em] text-text">
+            No projects match these filters
+          </h3>
+          <p className="mt-2 max-w-[46ch] text-body-sm leading-[1.55] text-text-secondary">
+            Try a different keyword, or clear the filters to see every project.
+          </p>
+          <Button className="mt-5" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
+
+        {view.showViewAll ? (
+          <div className="mt-6 hidden justify-center [html.js_&]:flex">
+            <button
+              type="button"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-secondary-border bg-secondary-bg px-5 py-2.5 text-button leading-[1.2] font-medium text-secondary-fg transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:bg-secondary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              data-view-all
+              aria-expanded={view.viewAllExpanded}
+              aria-controls="project-grid"
+              onClick={toggleViewAll}
+            >
+              <span>
+                {view.viewAllExpanded ? "Show less" : "View all projects"}
+              </span>
+              <ArrowDown
+                className={cx(
+                  "size-4 shrink-0 transition-transform duration-[120ms] ease-[cubic-bezier(.2,0,0,1)]",
+                  view.viewAllExpanded && "rotate-180",
+                )}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        ) : null}
       </section>
 
       <ContributionSection />
