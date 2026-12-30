@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { Moon, Sun } from "lucide-react";
 import {
   applyThemeToDocument,
   getDocumentTheme,
@@ -6,7 +7,6 @@ import {
   storeTheme,
   type Theme,
 } from "../lib/theme";
-import { MoonIcon, SunIcon } from "./Icons";
 
 const THEME_EVENT = "vanilla-hub:theme-change";
 
@@ -62,16 +62,18 @@ export function ThemeToggle() {
 
   return (
     <button
-      className="theme-toggle"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-text-secondary transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] hover:bg-ghost-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       id="theme-toggle"
       type="button"
       aria-label={label}
-      aria-pressed={isDark}
       title={label}
       onClick={toggleTheme}
     >
-      <MoonIcon className="icon icon-moon" />
-      <SunIcon className="icon icon-sun" />
+      {isDark ? (
+        <Sun className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <Moon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      )}
     </button>
   );
 }

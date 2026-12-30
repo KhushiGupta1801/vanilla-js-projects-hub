@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   GITHUB_REPO,
   STAT_KEYS,
   formatStat,
+  hasStatValue,
   isCompleteStats,
   mergeStatResults,
   readStatsCache,
@@ -18,6 +19,33 @@ export interface GitHubStatsView {
     StatKey,
     { hidden: boolean; loading: boolean; value: string | null }
   >;
+}
+
+interface StatsSnapshot {
+  stats: GitHubStats;
+  allLoaded: boolean;
+  starsLoaded: boolean;
+}
+
+const SERVER_SNAPSHOT: StatsSnapshot = {
+  stats: {},
+  allLoaded: false,
+  starsLoaded: false,
+};
+
+let snapshot: StatsSnapshot = SERVER_SNAPSHOT;
+let pendingAll: Promise<void> | null = null;
+let pendingStars: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+function publish(next: StatsSnapshot): void {
+  snapshot = next;
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 async function fetchGitHub(url: string): Promise<Response> {
@@ -66,6 +94,75 @@ async function fetchCountStat(
   }
 }
 
+/** One shared request for every stats consumer on the current page. */
+function ensureAllStats(): Promise<void> {
+  if (snapshot.allLoaded) return Promise.resolve();
+  if (pendingAll) return pendingAll;
+
+  pendingAll = (async () => {
+    const cached = readStatsCache();
+    if (cached) {
+      publish({
+        stats: cached,
+        allLoaded: true,
+        starsLoaded: true,
+      });
+      return;
+    }
+
+    const results = await Promise.all([
+      fetchStarStat(),
+      fetchCountStat("/commits?per_page=1", "commits"),
+      fetchCountStat("/contributors?per_page=1&anon=0", "contributors"),
+    ]);
+    const merged = mergeStatResults(results);
+    if (isCompleteStats(merged)) {
+      writeStatsCache(merged);
+    } else {
+      console.warn("Some live GitHub stats were unavailable.");
+    }
+    publish({
+      stats: merged,
+      allLoaded: true,
+      starsLoaded: hasStatValue(merged.stars),
+    });
+  })().finally(() => {
+    pendingAll = null;
+  });
+
+  return pendingAll;
+}
+
+/** Stars-only request used outside the home page, reusing the shared cache. */
+function ensureStarStat(): Promise<void> {
+  if (snapshot.starsLoaded) return Promise.resolve();
+  if (pendingAll) return pendingAll;
+  if (pendingStars) return pendingStars;
+
+  pendingStars = (async () => {
+    const cached = readStatsCache();
+    if (cached) {
+      publish({
+        stats: cached,
+        allLoaded: snapshot.allLoaded,
+        starsLoaded: true,
+      });
+      return;
+    }
+
+    const result = await fetchStarStat();
+    publish({
+      stats: { ...snapshot.stats, ...result },
+      allLoaded: snapshot.allLoaded,
+      starsLoaded: true,
+    });
+  })().finally(() => {
+    pendingStars = null;
+  });
+
+  return pendingStars;
+}
+
 export function buildStatsView(
   stats: GitHubStats,
   loaded: boolean,
@@ -96,44 +193,44 @@ export function buildStatsView(
 
 /** Loads live GitHub stats once per session (10 minute cache). */
 export function useGitHubStats(): GitHubStatsView {
-  const [stats, setStats] = useState<GitHubStats>({});
-  const [loaded, setLoaded] = useState(false);
-
   useEffect(() => {
-    let cancelled = false;
-    const cached = readStatsCache();
-    if (cached) {
-      // Defer so hydration matches the prerendered loading skeletons first.
-      queueMicrotask(() => {
-        if (cancelled) return;
-        setStats(cached);
-        setLoaded(true);
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    Promise.all([
-      fetchStarStat(),
-      fetchCountStat("/commits?per_page=1", "commits"),
-      fetchCountStat("/contributors?per_page=1&anon=0", "contributors"),
-    ]).then((results) => {
-      if (cancelled) return;
-      const merged = mergeStatResults(results);
-      if (isCompleteStats(merged)) {
-        writeStatsCache(merged);
-      } else {
-        console.warn("Some live GitHub stats were unavailable.");
-      }
-      setStats(merged);
-      setLoaded(true);
-    });
-
-    return () => {
-      cancelled = true;
-    };
+    void ensureAllStats();
   }, []);
 
-  return buildStatsView(stats, loaded);
+  const current = useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => SERVER_SNAPSHOT,
+  );
+
+  return buildStatsView(current.stats, current.allLoaded);
+}
+
+/**
+ * Star count for the header. On the home page it asks for the full stats
+ * request so the header and stats strip share a single fetch.
+ */
+export function useStarCount(includeFullStats = false): {
+  loaded: boolean;
+  count: number | null;
+} {
+  useEffect(() => {
+    if (includeFullStats) {
+      void ensureAllStats();
+    } else {
+      void ensureStarStat();
+    }
+  }, [includeFullStats]);
+
+  const current = useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => SERVER_SNAPSHOT,
+  );
+
+  const count =
+    current.starsLoaded && hasStatValue(current.stats.stars)
+      ? current.stats.stars
+      : null;
+  return { loaded: current.starsLoaded, count };
 }

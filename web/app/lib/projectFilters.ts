@@ -1,3 +1,4 @@
+import { matchesCuratedTopic } from "./curatedTopics";
 import type { HomeFilterOption, HomeProject } from "./homeData";
 
 export interface FilterState {
@@ -38,7 +39,7 @@ export function matchesProject(
   if (filters.difficulty && project.difficulty !== filters.difficulty) {
     return false;
   }
-  if (filters.tag && !project.tags.includes(filters.tag)) {
+  if (filters.tag && !matchesCuratedTopic(project.tags, filters.tag)) {
     return false;
   }
   if (filters.query && !project.searchText.includes(filters.query)) {

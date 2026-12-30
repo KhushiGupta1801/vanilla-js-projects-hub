@@ -1,0 +1,169 @@
+/* Raw semantic design tokens. Light values on :root, dark overrides on
+   [data-theme="dark"], with a system-preference fallback when the attribute
+   has not been applied yet. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #ffffff;
+  --bg-subtle: #fafafa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f4f4f5;
+  --surface-footer: #f6f6f7;
+  --overlay: rgb(9 9 11 / 0.48);
+
+  /* Text */
+  --text: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #62626b;
+  --text-disabled: #8b8b95;
+
+  /* Borders */
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --control-border: #8b8b95;
+  --control-border-hover: #52525b;
+
+  /* Actions */
+  --primary-bg: #18181b;
+  --primary-fg: #ffffff;
+  --primary-hover: #27272a;
+  --secondary-bg: #ffffff;
+  --secondary-fg: #18181b;
+  --secondary-border: #8b8b95;
+  --secondary-hover: #f4f4f5;
+  --ghost-hover: #f4f4f5;
+  --disabled-opacity: 0.48;
+
+  /* Accent and focus */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --focus-ring: #4f46e5;
+  --accent-soft: rgb(79 70 229 / 0.08);
+  --selection: rgb(79 70 229 / 0.18);
+
+  /* Brand mark */
+  --logo-tile: #0a0a0a;
+  --logo-ink: #ffffff;
+
+  /* Status */
+  --success: #15803d;
+  --success-soft: rgb(21 128 61 / 0.08);
+  --danger: #b91c1c;
+  --danger-soft: rgb(185 28 28 / 0.08);
+
+  /* Dark code blocks in both themes */
+  --code-bg: #0b0b0c;
+  --code-surface: #1b1b1e;
+  --code-border: #27272a;
+  --code-text: #fafafa;
+  --code-muted: #a1a1a6;
+  --code-success: #4ade80;
+  --code-focus: #818cf8;
+
+  /* Effects */
+  --shadow-popover:
+    0 12px 32px rgb(9 9 11 / 0.12), 0 2px 8px rgb(9 9 11 / 0.06);
+  --dot-grid: rgb(24 24 27 / 0.1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0b0c;
+  --bg-subtle: #101012;
+  --surface: #151517;
+  --surface-raised: #1b1b1e;
+  --surface-muted: #1f1f23;
+  --surface-footer: #151517;
+  --overlay: rgb(0 0 0 / 0.64);
+
+  --text: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1a6;
+  --text-disabled: #71717a;
+
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --control-border: #71717a;
+  --control-border-hover: #a1a1a6;
+
+  --primary-bg: #fafafa;
+  --primary-fg: #0b0b0c;
+  --primary-hover: #e4e4e7;
+  --secondary-bg: #1b1b1e;
+  --secondary-fg: #fafafa;
+  --secondary-border: #71717a;
+  --secondary-hover: #25252a;
+  --ghost-hover: #1f1f23;
+
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --focus-ring: #818cf8;
+  --accent-soft: rgb(129 140 248 / 0.14);
+  --selection: rgb(129 140 248 / 0.28);
+
+  /* Brand mark */
+  --logo-tile: #fafafa;
+  --logo-ink: #0a0a0a;
+
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / 0.12);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.12);
+
+  --shadow-popover: 0 16px 40px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.3);
+  --dot-grid: rgb(250 250 250 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg: #0b0b0c;
+    --bg-subtle: #101012;
+    --surface: #151517;
+    --surface-raised: #1b1b1e;
+    --surface-muted: #1f1f23;
+    --surface-footer: #151517;
+    --overlay: rgb(0 0 0 / 0.64);
+
+    --text: #fafafa;
+    --text-secondary: #d4d4d8;
+    --text-muted: #a1a1a6;
+    --text-disabled: #71717a;
+
+    --line: #27272a;
+    --line-strong: #3f3f46;
+    --control-border: #71717a;
+    --control-border-hover: #a1a1a6;
+
+    --primary-bg: #fafafa;
+    --primary-fg: #0b0b0c;
+    --primary-hover: #e4e4e7;
+    --secondary-bg: #1b1b1e;
+    --secondary-fg: #fafafa;
+    --secondary-border: #71717a;
+    --secondary-hover: #25252a;
+    --ghost-hover: #1f1f23;
+
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --focus-ring: #818cf8;
+    --accent-soft: rgb(129 140 248 / 0.14);
+    --selection: rgb(129 140 248 / 0.28);
+
+    /* Brand mark */
+    --logo-tile: #fafafa;
+    --logo-ink: #0a0a0a;
+
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+
+    --shadow-popover: 0 16px 40px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.3);
+    --dot-grid: rgb(250 250 250 / 0.12);
+  }
+}
