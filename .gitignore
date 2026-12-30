@@ -5,3 +5,7 @@ PROJECT_IDEAS.md
 New-Issues.md
 _site/
 leaderboard.json
+web/node_modules/
+web/build/
+web/.react-router/
+web/public/assets/

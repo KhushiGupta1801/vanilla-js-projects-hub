@@ -41,7 +41,7 @@
 
 ### Scripts
 - [ ] `node scripts/validate.js` passes
-- [ ] If `project.json` was added or changed: I ran `node scripts/build-index.js`, committed the generated files and `node scripts/build-index.js --check` passes
+- [ ] If `project.json` was added or changed: I ran `node scripts/build-index.mts`, committed the generated `README.md` and `sitemap.xml`, and `node scripts/build-index.mts --check` passes
 
 ## AI Assistance
 - [ ] None

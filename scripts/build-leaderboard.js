@@ -11,6 +11,7 @@ const API_PER_PAGE = 100;
 const API_TIMEOUT_MS = 15000;
 const API_RETRY_DELAY_MS = 500;
 const SOURCE_EXTENSIONS = new Set([".js", ".html", ".css"]);
+const IGNORED_TOP_LEVEL_DIRS = new Set(["web", "node_modules", "scripts"]);
 
 /* --------------------------------------------------------------------------
    Pure helpers (counting and ranking)
@@ -434,7 +435,9 @@ function loadProjects() {
   const entries = fs.readdirSync(ROOT_DIR, { withFileTypes: true });
 
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || IGNORED_TOP_LEVEL_DIRS.has(entry.name)) {
+      continue;
+    }
 
     const metadataPath = path.join(ROOT_DIR, entry.name, "project.json");
     if (!fs.existsSync(metadataPath)) continue;
