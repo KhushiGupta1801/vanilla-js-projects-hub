@@ -67,9 +67,11 @@ node scripts/validate.js
 Fix any errors highlighted in the output before committing.
 
 ### Step 7: Commit and Push
-Stage only the files for your project:
+Stage your project files, plus the generated files if you changed `project.json`:
 ```bash
 git add memory-game/
+# Only if project.json changed:
+git add README.md sitemap.xml
 git commit -m "Add memory-game project"
 git push -u origin add-my-awesome-project
 ```
