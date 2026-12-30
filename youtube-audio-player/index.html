@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Audio Player</title>
+  <link rel="icon" type="image/png" href="./YT Music.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <h1>AuraAudio</h1>
+        <p>Paste a YouTube link to play it in a clean, thumbnail-first audio interface.</p>
+      </div>
+      <label class="theme-switch" for="theme-toggle" title="Toggle light/dark mode">
+        <input type="checkbox" id="theme-toggle" aria-label="Toggle light mode" />
+        <span class="theme-track">
+          <span class="theme-thumb">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+        </span>
+      </label>
+    </header>
+
+    <div id="file-warning" class="notice" role="alert">
+      Opened via <code>file://</code>. YouTube embeds typically block <code>file://</code> with Error 153. Open this project with <strong>VS Code Live Server</strong> (or <code>python -m http.server 8000</code>) for playback to work.
+    </div>
+
+    <form class="input-row" id="url-form">
+      <label for="url-input" class="sr-only">YouTube URL or 11-character Video ID</label>
+      <input
+        type="text"
+        id="url-input"
+        placeholder="Paste YouTube URL or 11-character Video ID..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Add & Play</button>
+    </form>
+
+    <section class="player-card" aria-label="Now playing">
+      <div class="now-playing">
+        <div class="thumb-box">
+          <span id="cover-placeholder" aria-hidden="true">♫</span>
+          <img id="cover-img" alt="Video thumbnail cover art" />
+        </div>
+        <div class="meta">
+          <div id="status" class="status" aria-live="polite">Ready</div>
+          <h2 id="track-title" class="title">Paste a YouTube link above to start</h2>
+          <p id="track-author" class="author">AuraAudio Player</p>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <label for="seek" class="sr-only">Seek track position</label>
+        <input type="range" id="seek" min="0" max="100" value="0" step="0.1" />
+        <div class="times">
+          <span id="cur-time">0:00</span>
+          <span id="dur-time">0:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="ghost" id="prev-btn" aria-label="Previous track">Prev</button>
+        <button type="button" class="ghost" id="back-btn" aria-label="Rewind 10 seconds">-10s</button>
+        <button type="button" class="play-btn" id="play-btn" aria-label="Play or pause">▶</button>
+        <button type="button" class="ghost" id="fwd-btn" aria-label="Forward 10 seconds">+10s</button>
+        <button type="button" class="ghost" id="next-btn" aria-label="Next track">Next</button>
+      </div>
+
+      <div class="volume-row">
+        <label for="volume">Vol</label>
+        <input type="range" id="volume" min="0" max="100" value="70" />
+        <span id="vol-label">70%</span>
+      </div>
+    </section>
+
+    <section class="queue-card" aria-label="Playback queue">
+      <div class="queue-header">
+        <h2>Queue (<span id="q-count">0</span>)</h2>
+        <button type="button" class="ghost" id="clear-btn">Clear all</button>
+      </div>
+      <div id="queue-list" class="queue-list"></div>
+    </section>
+  </main>
+
+  <div id="yt-container" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
