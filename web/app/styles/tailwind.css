@@ -63,6 +63,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-secondary-bg: var(--secondary-bg);
   --color-secondary-fg: var(--secondary-fg);
+  --color-secondary-border: var(--secondary-border);
   --color-secondary-hover: var(--secondary-hover);
   --color-ghost-hover: var(--ghost-hover);
 
@@ -188,6 +189,26 @@
 
   ::selection {
     background: var(--selection);
+  }
+
+  @keyframes sheet-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sheet-slide {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 
   :focus-visible {
