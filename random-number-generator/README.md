@@ -27,7 +27,10 @@ Draw a number from your own range with a slot-reel lottery animation and saved l
 - Theme handling with `prefers-color-scheme`, `localStorage`, and accessible keyboard-friendly controls
 
 ## What I learned
-TODO: Write about what you learned while building this project.
+Reading through this project gave me a clearer picture of how careful small vanilla JavaScript apps need to be. In `JS/random.js`, taking `value % span` directly on a 32-bit random integer introduces bias when `span` does not divide `2^32` evenly, so re-rolling values at or above the largest multiple of `span` that fits in `2^32` keeps every outcome equally likely. 
+In `JS/storage.js` and `JS/sound.js`, browser APIs are treated as fallible: storage calls are wrapped in `try/catch` with validation on saved data, and Web Audio is unlocked on user interaction while using smooth gain ramps to avoid clicks. 
+I also appreciated how accessibility is built right into the flow, with spinning reels marked `aria-hidden`, the final result announced via `aria-live`, focus restored after a spin, and `prefers-reduced-motion` skipping the animation.
+
 
 ## Credits
 Built by [Mamtaa-dev](https://github.com/Mamtaa-dev). AI assistance was used to help build and test this project.
