@@ -50,7 +50,10 @@ const openExpenseMobileBtn = document.getElementById("addExpenseMobile");
 
 const clearAllData = document.getElementById("clearAllData");
 
+let lastModalTrigger = null;
+
 function openModal(modalType) {
+  lastModalTrigger = document.activeElement;
   overlay.classList.remove("hidden");
 
   if (modalType === "income") {
@@ -73,7 +76,19 @@ function closeModal() {
   incomeModal.classList.add("hidden");
   expenseModal.classList.add("hidden");
   clearDataModal.classList.add("hidden");
+
+  if (lastModalTrigger?.isConnected) {
+    lastModalTrigger.focus();
+  }
+  lastModalTrigger = null;
 }
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !overlay.classList.contains("hidden")) {
+    event.preventDefault();
+    closeModal();
+  }
+});
 
 openIncomeDesktopBtn.addEventListener("click", () => openModal("income"));
 openExpenseDesktopBtn.addEventListener("click", () => openModal("expense"));

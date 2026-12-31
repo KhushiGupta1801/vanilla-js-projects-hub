@@ -69,17 +69,6 @@ function addTransaction(e, forcedType) {
   document.getElementById(`${prefix}Amt`).value = "";
 }
 
-document.getElementById("incomeModal").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    addTransaction(null, "Income");
-  }
-});
-
-document.getElementById("expenseModal").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    addTransaction(null, "Expense");
-  }
-});
 
 function saveTransactions() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
